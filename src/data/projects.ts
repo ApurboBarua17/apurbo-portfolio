@@ -202,25 +202,13 @@ export const projects: Project[] = [
     id: 14,
     title: 'Tucson Crime Analysis',
     description:
-      'Analyzed 170,000+ Tucson arrest records by time of day and severity, using chi-square tests and two scikit-learn classifiers.',
-    tech: ['Python', 'scikit-learn', 'pandas', 'SciPy', 'Matplotlib', 'Jupyter'],
+      'Analyzed 170,000+ Tucson arrest records by time of day, severity and neighborhood income, using chi-square tests and two scikit-learn classifiers.',
+    tech: ['Python', 'scikit-learn', 'pandas', 'SciPy', 'Matplotlib', 'Seaborn', 'Jupyter'],
     category: 'Data & Analytics',
     githubUrl:
       'https://github.com/ApurboBarua17/Socioeconomic-Impact-on-Arrest-Patterns-A-Machine_Learning_Analysis',
     image: projectImages.socioeconimic_project,
     imageAlt: 'Illustration of the Tucson crime analysis charts',
-  },
-  {
-    id: 5,
-    title: 'Socioeconomic Impact Analysis',
-    description:
-      'Joined Tucson arrest records with neighborhood income data to compare arrest patterns between lower-income and higher-income neighborhoods.',
-    tech: ['Python', 'Jupyter', 'scikit-learn', 'pandas', 'Matplotlib', 'Seaborn'],
-    category: 'Data & Analytics',
-    githubUrl:
-      'https://github.com/ApurboBarua17/Socioeconomic-Impact-on-Arrest-Patterns-A-Machine_Learning_Analysis',
-    image: projectImages.socioeconimic_project,
-    imageAlt: 'Illustration of the socioeconomic analysis charts',
   },
   {
     id: 2,
