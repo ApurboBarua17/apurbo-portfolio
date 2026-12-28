@@ -1,6 +1,7 @@
 // Facts that appear on more than one page. Change them here, not in the pages.
 
 export const links = {
+  email: 'apurboctgs11@gmail.com',
   linkedin: 'https://www.linkedin.com/in/apurbo-barua17/',
   github: 'https://github.com/ApurboBarua17',
 };

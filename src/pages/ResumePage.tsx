@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
-import { availability, certificates, education } from '../data/profile';
+import { availability, certificates, education, links } from '../data/profile';
 
 type ResumeMode = 'swe' | 'data';
 
@@ -262,7 +262,7 @@ export function ResumePage() {
 									<div className="flex flex-wrap justify-center gap-6 text-lg text-white">
 										<div className="flex items-center gap-2">
 											<Mail className="w-4 h-4" />
-											<span>apurbobarua@arizona.edu</span>
+											<span>{links.email}</span>
 										</div>
 										<div className="flex items-center gap-2">
 											<MapPin className="w-4 h-4" />

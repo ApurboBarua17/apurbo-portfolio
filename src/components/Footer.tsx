@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { Github, Linkedin, Mail, ArrowUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from './ui/button';
-import { availability } from '../data/profile';
+import { availability, links } from '../data/profile';
 
 export function Footer() {
   const scrollToTop = () => {
@@ -70,7 +70,7 @@ export function Footer() {
                   <Github className="h-5 w-5" />
                 </a>
                 <a
-                  href="mailto:apurboctgs11@gmail.com"
+                  href={`mailto:${links.email}`}
                   className="text-white hover:text-red-400 transition-colors duration-200"
                   aria-label="Email Contact"
                 >

@@ -7,7 +7,7 @@ import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
 import { Label } from '../components/ui/label';
 import { contact } from '../utils/supabase/client';
-import { availability } from '../data/profile';
+import { availability, links } from '../data/profile';
 
 export function ContactPage() {
   const [formData, setFormData] = useState({
@@ -76,8 +76,8 @@ export function ContactPage() {
     {
       icon: Mail,
       label: "Email",
-      value: "apurboctgs11@gmail.com",
-      href: "mailto:apurboctgs11@gmail.com",
+      value: links.email,
+      href: `mailto:${links.email}`,
       description: "Best for professional inquiries"
     },
     {

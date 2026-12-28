@@ -166,7 +166,7 @@ export function HomePage() {
                 {[
                   { Icon: Linkedin, href: links.linkedin, label: 'LinkedIn' },
                   { Icon: Github, href: links.github, label: 'GitHub' },
-                  { Icon: Mail, href: 'mailto:apurboctgs11@gmail.com', label: 'Email' }
+                  { Icon: Mail, href: `mailto:${links.email}`, label: 'Email' }
                 ].map(({ Icon, href, label }) => (
                   <a
                     key={label}
