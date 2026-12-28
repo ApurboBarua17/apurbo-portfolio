@@ -75,7 +75,7 @@ export const roles: Role[] = [
       'I turn de-identified clinical notes into data that can be used to compare Valley Fever with pneumonia.',
     highlights: [
       'Built a Python and NumPy pipeline that turns clinical notes into symptom data, including negation, so "denies fever" is not counted as fever',
-      'Extracted social determinants of health, such as housing and insurance, from the notes',
+      'Extracted social determinants of health from the notes',
       'Implemented latent class analysis from scratch and tested six clustering methods against bootstrap samples and matched controls',
       'Working on models, including ModernBERT, that separate Valley Fever from pneumonia',
     ],
