@@ -135,22 +135,23 @@ export function ContactPage() {
           >
             <Card className="glass-card border-green-500/30 bg-green-500/5">
               <CardContent className="p-6 text-center">
-                <div className="flex items-center justify-center space-x-3 mb-3">
-                  <div className="w-3 h-3 bg-green-400 rounded-full pulse-glow"></div>
+                <div className="flex items-center justify-center gap-3 mb-1">
+                  <div className="w-3 h-3 flex-shrink-0 bg-green-400 rounded-full pulse-glow"></div>
                   <h3 className="text-lg font-semibold text-green-400">{availability.headline}</h3>
                 </div>
-                <p className="text-muted-foreground mb-4">
-                  {availability.detail} Roles I'm seeking:
-                </p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {availability.roles.map((role) => (
-                    <span
-                      key={role}
-                      className="px-3 py-1 bg-green-500/10 text-green-400 border border-green-500/20 rounded-full text-sm font-medium"
-                    >
-                      {role}
-                    </span>
-                  ))}
+                <p>{availability.detail}</p>
+                <div className="mt-5 pt-5 border-t border-green-500/20">
+                  <p className="text-sm font-medium mb-3">Roles I'm seeking</p>
+                  <div className="flex flex-wrap justify-center gap-2 max-w-xl mx-auto">
+                    {availability.roles.map((role) => (
+                      <span
+                        key={role}
+                        className="px-3 py-1 bg-green-500/10 text-green-400 border border-green-500/20 rounded-full text-sm font-medium"
+                      >
+                        {role}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </CardContent>
             </Card>

@@ -104,25 +104,27 @@ export function HomePage() {
                   I have a computer science degree and am now studying business intelligence and analytics.
                 </p>
                 
-                <Card className="glass-card border-red-500/20 p-6">
-                  <CardContent className="p-0">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-3 h-3 bg-green-400 rounded-full pulse-glow"></div>
-                      <p className="text-foreground font-medium">
-                        {availability.headline}
-                      </p>
+                <Card className="glass-card border-red-500/20 max-w-2xl">
+                  <CardContent className="p-6">
+                    <div className="flex items-start gap-3">
+                      <div className="w-3 h-3 mt-2 flex-shrink-0 bg-green-400 rounded-full pulse-glow"></div>
+                      <div>
+                        <p className="text-lg font-semibold leading-7">{availability.headline}</p>
+                        <p className="leading-6">{availability.detail}</p>
+                      </div>
                     </div>
-                    <p className="mt-1 text-muted-foreground">{availability.detail}</p>
-                    <p className="mt-3 text-sm text-foreground">Roles I'm seeking:</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {availability.roles.map((role) => (
-                        <span
-                          key={role}
-                          className="px-3 py-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full text-sm font-medium"
-                        >
-                          {role}
-                        </span>
-                      ))}
+                    <div className="mt-5 pt-5 border-t border-red-500/20">
+                      <p className="text-sm font-medium mb-3">Roles I'm seeking</p>
+                      <div className="flex flex-wrap gap-2">
+                        {availability.roles.map((role) => (
+                          <span
+                            key={role}
+                            className="px-3 py-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full text-sm font-medium"
+                          >
+                            {role}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
