@@ -18,19 +18,3 @@ export const measurePerformance = () => {
     });
   }
 };
-
-// Preload critical resources
-export const preloadCriticalResources = () => {
-  const criticalImages = [
-    '/apurbo.jpeg',
-    '/logo.svg'
-  ];
-
-  criticalImages.forEach(src => {
-    const link = document.createElement('link');
-    link.rel = 'preload';
-    link.as = 'image';
-    link.href = src;
-    document.head.appendChild(link);
-  });
-};

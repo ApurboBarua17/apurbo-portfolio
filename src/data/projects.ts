@@ -289,8 +289,8 @@ export const projects: Project[] = [
   {
     id: 12,
     title: 'Personal Portfolio Website',
-    description: 'This site, built with React, TypeScript, Tailwind CSS and Framer Motion.',
-    tech: ['React', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Vite'],
+    description: 'This site. The block world and the storm behind it are drawn live in the browser with Three.js.',
+    tech: ['React', 'TypeScript', 'Three.js', 'Tailwind CSS', 'Framer Motion', 'Vite'],
     category: 'Web Development',
     githubUrl: 'https://github.com/ApurboBarua17/apurbo-portfolio',
     liveUrl: 'https://apurbo-17.vercel.app/',

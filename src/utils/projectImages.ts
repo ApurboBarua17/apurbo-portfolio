@@ -1,22 +1,22 @@
-// Project images imported as modules for proper bundling
-import DeltaChiWebsite from '../assets/DeltaChiWebsite.png';
-import ragChatbot from '../assets/ragChatbot.png';
-import websiteChecker from '../assets/websiteChecker.png';
-import algovizSortingAlgo from '../assets/algovizSortingAlgo.png';
-import recipeSharing_Hub from '../assets/recipeSharing_Hub.png';
-import socioeconimic_project from '../assets/socioeconimic_project.png';
-import campusFood from '../assets/campus-food.png';
-import game2048 from '../assets/2048.png';
-import pixelPomodoro from '../assets/pixel-pomodoro.png';
-import digiWhiteboard from '../assets/digiWhiteboard.png';
-import bookReview from '../assets/Book_review.png';
-import huffmanEncoding from '../assets/HuffmanEncodig.png';
-import portfolioWebsite from '../assets/portfolio.png';
-import reselliq from '../assets/reselliq.png';
-import agrisense from '../assets/agrisense.png';
-import couponCampaign from '../assets/couponCampaign.png';
-import pinkerton from '../assets/pinkerton.jpg';
-import nycTaxi from '../assets/nycTaxi.png';
+// Web-size copies. The full-size originals are in ../assets.
+import DeltaChiWebsite from '../assets/web/DeltaChiWebsite.webp';
+import ragChatbot from '../assets/web/ragChatbot.webp';
+import websiteChecker from '../assets/web/websiteChecker.webp';
+import algovizSortingAlgo from '../assets/web/algovizSortingAlgo.webp';
+import recipeSharing_Hub from '../assets/web/recipeSharing_Hub.webp';
+import socioeconimic_project from '../assets/web/socioeconimic_project.webp';
+import campusFood from '../assets/web/campus-food.webp';
+import game2048 from '../assets/web/2048.webp';
+import pixelPomodoro from '../assets/web/pixel-pomodoro.webp';
+import digiWhiteboard from '../assets/web/digiWhiteboard.webp';
+import bookReview from '../assets/web/Book_review.webp';
+import huffmanEncoding from '../assets/web/HuffmanEncodig.webp';
+import portfolioWebsite from '../assets/web/portfolio.webp';
+import reselliq from '../assets/web/reselliq.webp';
+import agrisense from '../assets/web/agrisense.webp';
+import couponCampaign from '../assets/web/couponCampaign.webp';
+import pinkerton from '../assets/web/pinkerton.webp';
+import nycTaxi from '../assets/web/nycTaxi.webp';
 
 // Export all project images
 export const projectImages = {

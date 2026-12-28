@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { Router } from './components/Router';
 import { enableAutoTracking } from './utils/supabase/client';
-import { measurePerformance, preloadCriticalResources } from './utils/performance';
-import './styles/globals.css';
+import { measurePerformance } from './utils/performance';
 
 export default function App() {
   useEffect(() => {
@@ -11,9 +10,6 @@ export default function App() {
     
     // Initialize performance monitoring
     measurePerformance();
-    
-    // Preload critical resources
-    preloadCriticalResources();
   }, []);
 
   return <Router />;

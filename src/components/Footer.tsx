@@ -1,149 +1,68 @@
-import { motion } from 'framer-motion';
-import { Github, Linkedin, Mail, ArrowUp } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from './ui/button';
+import { Github, Linkedin, Mail } from 'lucide-react';
+import { nav } from '../data/nav';
 import { availability, links } from '../data/profile';
+import { BlockName } from './BlockName';
+
+const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Phoenix', hour: 'numeric', minute: '2-digit' });
+
+function TucsonTime() {
+  const [time, setTime] = useState(() => clock.format(new Date()));
+  useEffect(() => {
+    const id = window.setInterval(() => setTime(clock.format(new Date())), 5000);
+    return () => window.clearInterval(id);
+  }, []);
+  return <span className="tabular-nums">{time}</span>;
+}
 
 export function Footer() {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      const offset = 80; // Account for fixed header
-      const elementPosition = element.offsetTop - offset;
-      
-      window.scrollTo({
-        top: elementPosition,
-        behavior: 'smooth'
-      });
-    }
-  };
-
-  const currentYear = new Date().getFullYear();
-
-  const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'Projects', path: '/portfolio' },
-    { name: 'Experience', path: '/experience' },
-    { name: 'Skills', path: '/skills' },
-    { name: 'Resume', path: '/resume' },
-    { name: 'Contact', path: '/contact' }
-  ];
-
   return (
-    <footer className="bg-gradient-to-br from-card/50 to-card border-t border-red-500/20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="py-12">
-          <div className="grid md:grid-cols-3 gap-8 items-center">
-            {/* Logo and Description */}
-            <div className="space-y-4">
-              <Link 
-                to="/"
-                className="text-xl font-bold bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent cursor-pointer"
-              >
-                Apurbo Barua
-              </Link>
-              <p className="text-white leading-relaxed">
-                Software engineer and MIS graduate student at the University of Arizona.
-              </p>
-              <div className="flex space-x-4">
-                <a
-                  href="https://www.linkedin.com/in/apurbo-barua17/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white hover:text-red-400 transition-colors duration-200"
-                  aria-label="LinkedIn Profile"
-                >
-                  <Linkedin className="h-5 w-5" />
-                </a>
-                <a
-                  href="https://github.com/ApurboBarua17"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-white hover:text-red-400 transition-colors duration-200"
-                  aria-label="GitHub Profile"
-                >
-                  <Github className="h-5 w-5" />
-                </a>
-                <a
-                  href={`mailto:${links.email}`}
-                  className="text-white hover:text-red-400 transition-colors duration-200"
-                  aria-label="Email Contact"
-                >
-                  <Mail className="h-5 w-5" />
-                </a>
-              </div>
-            </div>
-
-            {/* Quick Links */}
-            <div className="space-y-4">
-              <h4 className="font-semibold text-white">Quick Links</h4>
-              <div className="grid grid-cols-2 gap-2">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.path}
-                    to={link.path}
-                    className="text-white hover:text-red-400 transition-colors duration-200 text-sm text-left"
-                  >
-                    {link.name}
+    <footer className="relative bg-night" data-solid data-cover>
+      <div className="wrap pt-20 pb-10 lg:pb-32">
+        <div className="grid gap-10 border-t border-line pt-10 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            <p className="font-display text-2xl leading-tight md:text-3xl">{availability.headline}.</p>
+            <p className="mt-2 text-dim">{availability.detail}</p>
+            <Link to="/contact" className="button mt-6">
+              Get In Touch
+            </Link>
+          </div>
+          <div className="md:text-right">
+            <ul className="flex flex-wrap gap-x-6 gap-y-3 md:justify-end">
+              {nav.map((item) => (
+                <li key={item.path}>
+                  <Link to={item.path} className="link">
+                    {item.label}
                   </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Call to Action */}
-            <div className="space-y-4">
-              <h4 className="font-semibold text-white">Let's Work Together</h4>
-              <p className="text-white text-sm">
-                {availability.headline}. {availability.detail}
-              </p>
-              <Link to="/contact">
-                <Button 
-                  className="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white w-full btn-modern"
-                >
-                  Get In Touch
-                </Button>
-              </Link>
-            </div>
+                </li>
+              ))}
+            </ul>
+            <ul className="mt-5 flex gap-2 md:justify-end">
+              {[
+                { Icon: Linkedin, href: links.linkedin, label: 'LinkedIn' },
+                { Icon: Github, href: links.github, label: 'GitHub' },
+                { Icon: Mail, href: `mailto:${links.email}`, label: 'Email' },
+              ].map(({ Icon, href, label }) => (
+                <li key={label}>
+                  <a href={href} aria-label={label} className="icon-button" {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}>
+                    <Icon size={18} aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-
-        {/* Bottom Bar */}
-        <div className="border-t border-red-500/20 py-6">
-          <div className="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
-            <div className="flex items-center space-x-2 text-white text-sm">
-              <span>© {currentYear} Apurbo Barua</span>
-            </div>
-            
-            <Button
-              onClick={scrollToTop}
-              variant="ghost"
-              size="sm"
-              className="text-white hover:text-red-400 hover:bg-red-500/10"
-            >
-              <ArrowUp className="h-4 w-4 mr-2" />
-              Back to Top
-            </Button>
-          </div>
+        <div className="mt-16">
+          <BlockName />
+        </div>
+        <div className="mt-6 flex flex-wrap justify-between gap-x-8 gap-y-2 text-sm text-dim">
+          <span>© {new Date().getFullYear()} Apurbo Barua</span>
+          <span>
+            Tucson, Arizona, <TucsonTime />
+          </span>
         </div>
       </div>
-
-      {/* Floating scroll to top button */}
-      <motion.button
-        onClick={scrollToTop}
-        className="fixed bottom-8 right-8 w-12 h-12 bg-gradient-to-r from-red-600 to-red-500 text-white rounded-full shadow-lg hover:shadow-xl hover-lift z-40"
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1 }}
-        aria-label="Scroll to top"
-      >
-        <ArrowUp className="h-5 w-5 mx-auto" />
-      </motion.button>
     </footer>
   );
 }

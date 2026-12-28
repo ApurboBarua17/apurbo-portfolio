@@ -1,11 +1,10 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Download, Eye, Mail, MapPin, Linkedin, Github } from 'lucide-react';
-import { Button } from '../components/ui/button';
-import { Card } from '../components/ui/card';
-import { Badge } from '../components/ui/badge';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Download, Eye } from 'lucide-react';
+import { Title } from '../components/Title';
 import { links } from '../data/profile';
 import { assetPath } from '../utils/assetPath';
+import { world } from '../world/world';
 
 type ResumeMode = 'swe' | 'mis';
 
@@ -210,219 +209,163 @@ const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 	},
 };
 
+const versions: { mode: ResumeMode; label: string }[] = [
+	{ mode: 'swe', label: 'Software Engineering' },
+	{ mode: 'mis', label: 'Data & MIS' },
+];
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+	return (
+		<section className="grid gap-x-10 gap-y-5 border-t border-[#cfc3ea] py-8 lg:grid-cols-[210px_1fr]">
+			<h3 className="font-display text-xl font-semibold leading-tight tracking-tight">{title}</h3>
+			<div className="space-y-7">{children}</div>
+		</section>
+	);
+}
+
+function Bullets({ items }: { items: string[] }) {
+	return (
+		<ul className="mt-2.5 list-disc space-y-1.5 pl-5 marker:text-[#8f77cf]">
+			{items.map((item) => (
+				<li key={item}>{item}</li>
+			))}
+		</ul>
+	);
+}
+
 export function ResumePage() {
 	const [mode, setMode] = useState<ResumeMode>('swe');
 	const config = resumeConfig[mode];
+	const short = mode.toUpperCase();
+
+	useEffect(() => world.show(`resume-${mode}`), [mode]);
 
 	return (
-		<div className="min-h-screen pt-16">
-			<section className="py-20 relative overflow-hidden">
-				<div className="absolute inset-0 bg-gradient-to-br from-red-950/30 via-background to-red-900/20"></div>
-
-				<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-					<motion.div
-						initial={{ opacity: 0, y: 30 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.8 }}
-						className="text-center mb-16"
-					>
-						<h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
-							<span className="bg-gradient-to-r from-foreground via-red-400 to-red-600 bg-clip-text text-transparent">
-								Resume
-							</span>
-						</h1>
-						<p className="text-xl text-white max-w-3xl mx-auto leading-relaxed mb-8">
-							Download my resume or read it below.
-						</p>
-
-						{/* Resume version toggle */}
-						<div className="flex justify-center mb-8">
-							<div className="inline-flex items-center glass-card border border-red-500/30 rounded-full p-1">
-								<button
-									onClick={() => setMode('swe')}
-									className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
-										mode === 'swe'
-											? 'bg-gradient-to-r from-red-600 to-red-500 text-white shadow-lg shadow-red-500/25'
-											: 'text-muted-foreground hover:text-white'
-									}`}
-								>
-									Software Engineering
-								</button>
-								<button
-									onClick={() => setMode('mis')}
-									className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
-										mode === 'mis'
-											? 'bg-gradient-to-r from-red-600 to-red-500 text-white shadow-lg shadow-red-500/25'
-											: 'text-muted-foreground hover:text-white'
-									}`}
-								>
-									Data & MIS
-								</button>
-							</div>
-						</div>
-
-						<div className="flex flex-col sm:flex-row gap-4 justify-center">
-							<Button
-								asChild
-								className="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white px-8 py-3"
-							>
-								<a href={config.pdfPath} download={config.downloadName}>
-									<Download className="mr-2 w-5 h-5" />
-									Download {mode === 'swe' ? 'SWE' : 'MIS'} PDF
-								</a>
-							</Button>
-							<Button
-								asChild
-								variant="outline"
-								className="border-red-500 text-red-400 hover:bg-red-500/10 px-8 py-3"
-							>
-								<a href={config.pdfPath} target="_blank" rel="noopener noreferrer">
-									<Eye className="mr-2 w-5 h-5" />
-									View {mode === 'swe' ? 'SWE' : 'MIS'} PDF
-								</a>
-							</Button>
-						</div>
-					</motion.div>
-
-					{/* Resume Content */}
-					<AnimatePresence mode="wait">
-						<motion.div
-							key={mode}
-							initial={{ opacity: 0, y: 30 }}
-							animate={{ opacity: 1, y: 0 }}
-							exit={{ opacity: 0, y: -20 }}
-							transition={{ duration: 0.5 }}
-							className="max-w-5xl mx-auto"
-						>
-							<Card className="glass-card border-red-500/20 p-10 sm:p-12 text-lg">
-								{/* Header Section */}
-								<div className="text-center mb-8">
-									<h2 className="text-5xl font-bold mb-2 text-white">Apurbo Barua</h2>
-									<p className="text-2xl text-red-400 font-medium mb-4">
-										{config.subtitle}
-									</p>
-
-									<div className="flex flex-wrap justify-center gap-6 text-lg text-white">
-										<div className="flex items-center gap-2">
-											<Mail className="w-4 h-4" />
-											<span>{links.email}</span>
-										</div>
-										<div className="flex items-center gap-2">
-											<MapPin className="w-4 h-4" />
-											<span>Tucson, AZ | Open to Remote & Relocation</span>
-										</div>
-										<div className="flex items-center gap-2">
-											<Linkedin className="w-4 h-4" />
-											<span>linkedin.com/in/apurbo-barua17</span>
-										</div>
-										<div className="flex items-center gap-2">
-											<Github className="w-4 h-4" />
-											<span>github.com/ApurboBarua17</span>
-										</div>
-									</div>
-								</div>
-
-								<div className="border-t border-red-500/20 pt-8">
-									{/* Education */}
-									<section className="mb-8">
-										<h3 className="text-3xl font-bold text-red-400 mb-4">Education</h3>
-										<div className="space-y-4">
-											{education.map((item) => (
-												<div key={item.degree} className="flex flex-col sm:flex-row sm:justify-between gap-1">
-													<div>
-														<h4 className="text-xl font-semibold text-white">{item.degree}</h4>
-														<p className="text-lg text-white">{item.school}</p>
-													</div>
-													<span className="text-lg text-white whitespace-nowrap">{item.dates}</span>
-												</div>
-											))}
-										</div>
-									</section>
-
-									{/* Experience */}
-									{config.experience.map((group) => (
-										<section key={group.heading} className="mb-8">
-											<h3 className="text-3xl font-bold text-red-400 mb-4">{group.heading}</h3>
-											<div className="space-y-6">
-												{group.entries.map((entry) => (
-													<div key={entry.organization}>
-														<div className="flex flex-col sm:flex-row sm:justify-between gap-1 mb-2">
-															<div>
-																<h4 className="text-xl font-semibold text-white">{entry.title}</h4>
-																<p className="text-lg text-red-300">{entry.organization} · {entry.location}</p>
-															</div>
-															<span className="text-lg text-white whitespace-nowrap">{entry.dates}</span>
-														</div>
-														<ul className="list-disc list-outside text-white text-lg space-y-1 ml-6">
-															{entry.bullets.map((bullet) => (
-																<li key={bullet}>{bullet}</li>
-															))}
-														</ul>
-													</div>
-												))}
-											</div>
-										</section>
-									))}
-
-									{/* Projects */}
-									<section className="mb-8">
-										<h3 className="text-3xl font-bold text-red-400 mb-4">Projects</h3>
-										<div className="space-y-4">
-											{config.projects.map((project) => (
-												<div key={project.title}>
-													<div className="flex flex-wrap items-baseline gap-x-3 mb-1">
-														<h4 className="text-xl font-semibold text-white">{project.title}</h4>
-														{project.href ? (
-															<a href={project.href} target="_blank" rel="noopener noreferrer" className="text-sm text-red-300 hover:underline break-all">
-																{project.link}
-															</a>
-														) : (
-															<span className="text-sm text-red-300 break-all">{project.link}</span>
-														)}
-													</div>
-													<ul className="list-disc list-outside text-white text-lg space-y-1 ml-6">
-														{project.bullets.map((bullet, i) => (
-															<li key={i}>{bullet}</li>
-														))}
-													</ul>
-												</div>
-											))}
-										</div>
-									</section>
-
-									{/* Skills */}
-									<section className="mb-8">
-										<h3 className="text-3xl font-bold text-red-400 mb-4">Technical Skills</h3>
-										<div className="space-y-4">
-											{config.skills.map((skillGroup) => (
-												<div key={skillGroup.category}>
-													<h4 className="text-xl font-medium text-white mb-2">{skillGroup.category}</h4>
-													<div className="flex flex-wrap gap-2">
-														{skillGroup.items.map((skill) => (
-															<Badge key={skill} variant="secondary" className="bg-red-500/10 text-red-400 border-red-500/30">
-																{skill}
-															</Badge>
-														))}
-													</div>
-												</div>
-											))}
-										</div>
-									</section>
-
-									{/* Certifications */}
-									<section>
-										<h3 className="text-3xl font-bold text-red-400 mb-4">Certifications</h3>
-										<ul className="list-disc list-outside text-white text-lg space-y-1 ml-6">
-											<li>IBM Generative AI Engineering (Coursera, 2025)</li>
-											<li>AWS Fundamentals (Coursera, 2025)</li>
-										</ul>
-									</section>
-								</div>
-							</Card>
-						</motion.div>
-					</AnimatePresence>
+		<>
+			<section className="wrap flex min-h-svh flex-col justify-start pb-[48svh] pt-28 lg:justify-center lg:pb-32">
+				<Title>Resume</Title>
+				<p className="lead mt-6 max-w-md">Two versions. Pick one, then download it or read it below.</p>
+				<div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Resume version">
+					{versions.map((v) => (
+						<button key={v.mode} type="button" className="pill bg-night/60" aria-pressed={mode === v.mode} onClick={() => setMode(v.mode)}>
+							{v.label}
+						</button>
+					))}
+				</div>
+				<div className="mt-6 flex flex-wrap gap-4">
+					<a href={config.pdfPath} download={config.downloadName} className="button">
+						<Download size={18} aria-hidden="true" />
+						Download {short} PDF
+					</a>
+					<a href={config.pdfPath} target="_blank" rel="noopener noreferrer" className="button-dark">
+						<Eye size={18} aria-hidden="true" />
+						View {short} PDF
+					</a>
 				</div>
 			</section>
-		</div>
+
+			<div className="wrap max-w-[1080px] pb-24" data-solid>
+				<AnimatePresence mode="wait" initial={false}>
+					<motion.article
+						key={mode}
+						initial={{ opacity: 0, y: 60, rotate: 1 }}
+						animate={{ opacity: 1, y: 0, rotate: 0 }}
+						exit={{ opacity: 0, y: -40, rotate: -1 }}
+						transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+						className="rounded-2xl bg-[#f3eefe] p-6 text-[#2a1d47] shadow-2xl shadow-black/50 sm:p-10 lg:p-14"
+					>
+						<header className="pb-9">
+							<h2 className="font-display text-4xl font-semibold tracking-tight text-[#160b2b] sm:text-5xl">Apurbo Barua</h2>
+							<p className="mt-2 text-lg font-medium text-[#5b3fa3]">{config.subtitle}</p>
+							<ul className="mt-5 flex flex-wrap gap-x-7 gap-y-1.5">
+								<li>Tucson, AZ | Open to Remote & Relocation</li>
+								<li>
+									<a className="underline decoration-[#b9a4e6] underline-offset-4 hover:decoration-[#5b3fa3]" href={`mailto:${links.email}`}>
+										{links.email}
+									</a>
+								</li>
+								<li>
+									<a className="underline decoration-[#b9a4e6] underline-offset-4 hover:decoration-[#5b3fa3]" href={links.linkedin} target="_blank" rel="noopener noreferrer">
+										linkedin.com/in/apurbo-barua17
+									</a>
+								</li>
+								<li>
+									<a className="underline decoration-[#b9a4e6] underline-offset-4 hover:decoration-[#5b3fa3]" href={links.github} target="_blank" rel="noopener noreferrer">
+										github.com/ApurboBarua17
+									</a>
+								</li>
+							</ul>
+						</header>
+
+						<Section title="Education">
+							{education.map((item) => (
+								<div key={item.degree} className="flex flex-col justify-between gap-x-6 sm:flex-row">
+									<div>
+										<h4 className="font-semibold text-[#160b2b]">{item.degree}</h4>
+										<p>{item.school}</p>
+									</div>
+									<span className="shrink-0 tabular-nums">{item.dates}</span>
+								</div>
+							))}
+						</Section>
+
+						{config.experience.map((group) => (
+							<Section key={group.heading} title={group.heading}>
+								{group.entries.map((entry) => (
+									<div key={entry.organization}>
+										<div className="flex flex-col justify-between gap-x-6 sm:flex-row">
+											<div>
+												<h4 className="font-semibold text-[#160b2b]">{entry.title}</h4>
+												<p>
+													{entry.organization}, {entry.location}
+												</p>
+											</div>
+											<span className="shrink-0 tabular-nums">{entry.dates}</span>
+										</div>
+										<Bullets items={entry.bullets} />
+									</div>
+								))}
+							</Section>
+						))}
+
+						<Section title="Projects">
+							{config.projects.map((project) => (
+								<div key={project.title}>
+									<div className="flex flex-wrap items-baseline justify-between gap-x-6">
+										<h4 className="font-semibold text-[#160b2b]">{project.title}</h4>
+										{project.href ? (
+											<a href={project.href} target="_blank" rel="noopener noreferrer" className="break-all underline decoration-[#b9a4e6] underline-offset-4 hover:decoration-[#5b3fa3]">
+												{project.link}
+											</a>
+										) : (
+											<span className="break-all">{project.link}</span>
+										)}
+									</div>
+									<Bullets items={project.bullets} />
+								</div>
+							))}
+						</Section>
+
+						<Section title="Technical Skills">
+							<dl className="space-y-3">
+								{config.skills.map((group) => (
+									<div key={group.category}>
+										<dt className="font-semibold text-[#160b2b]">{group.category}</dt>
+										<dd>{group.items.join(', ')}</dd>
+									</div>
+								))}
+							</dl>
+						</Section>
+
+						<Section title="Certifications">
+							<ul className="space-y-1.5">
+								<li>IBM Generative AI Engineering (Coursera, 2025)</li>
+								<li>AWS Fundamentals (Coursera, 2025)</li>
+							</ul>
+						</Section>
+					</motion.article>
+				</AnimatePresence>
+			</div>
+		</>
 	);
 }

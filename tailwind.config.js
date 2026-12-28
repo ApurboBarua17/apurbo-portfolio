@@ -18,7 +18,17 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        display: ['Anybody', 'Arial Black', 'sans-serif'],
+        sans: ['"Funnel Sans"', 'system-ui', 'sans-serif'],
+      },
       colors: {
+        night: 'rgb(7 4 15 / <alpha-value>)',
+        panel: 'rgb(25 15 45 / <alpha-value>)',
+        line: 'rgb(56 40 92 / <alpha-value>)',
+        ink: 'rgb(241 235 255 / <alpha-value>)',
+        dim: 'rgb(181 167 214 / <alpha-value>)',
+        volt: 'rgb(255 181 69 / <alpha-value>)',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
