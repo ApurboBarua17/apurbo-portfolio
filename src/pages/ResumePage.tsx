@@ -1,40 +1,59 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, MapPin, Linkedin, Github } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Download, Eye, Mail, MapPin, Linkedin, Github } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
-import { availability, certificates, education, links } from '../data/profile';
+import { links } from '../data/profile';
+import { assetPath } from '../utils/assetPath';
 
-type ResumeMode = 'swe' | 'data';
+type ResumeMode = 'swe' | 'mis';
 
 interface ResumeEntry {
-	title: string;
 	organization: string;
 	dates: string;
+	title: string;
+	location: string;
 	bullets: string[];
 }
 
 interface ResumeVersion {
+	pdfPath: string;
+	downloadName: string;
 	subtitle: string;
 	experience: { heading: string; entries: ResumeEntry[] }[];
-	projects: { title: string; link?: string; bullets: string[] }[];
+	projects: { title: string; link: string; href?: string; bullets: string[] }[];
 	skills: { category: string; items: string[] }[];
 }
 
-// Each version follows the matching PDF resume, without research results or dataset sizes.
+const education = [
+	{
+		school: 'University of Arizona, Eller College of Management',
+		dates: 'Aug 2026 – Dec 2027',
+		degree: 'M.S. in Management Information Systems (Business Intelligence & Analytics)',
+	},
+	{
+		school: 'University of Arizona',
+		dates: 'Aug 2022 – May 2026',
+		degree: 'B.S. in Computer Science; Minor in Business Administration',
+	},
+];
+
+// Text copied from the PDFs in /public. Update both together.
 const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 	swe: {
+		pdfPath: assetPath('RESUME_APURBO_SWE_GRAD.pdf'),
+		downloadName: 'Apurbo_Barua_SWE_Resume.pdf',
 		subtitle: 'Software Engineer | MIS Graduate Student',
 		experience: [
 			{
 				heading: 'Software Engineering Experience',
 				entries: [
 					{
-						title: 'Software Engineer, Immersion Learning Program (Client: PwC)',
 						organization: 'University of Arizona, Eller Partnerships Office',
 						dates: 'Jan 2026 – May 2026',
+						title: 'Software Engineer, Immersion Learning Program (Client: PwC)',
+						location: 'Tucson, AZ',
 						bullets: [
 							'Built a Python XGBoost model and REST API to flag engagements at risk of missing delivery dates, with SHAP explanations showing planners which factors drove each flag.',
 							'Built a React and TypeScript workforce dashboard with Node.js and PostgreSQL, giving managers one view of staffing data from five enterprise systems.',
@@ -42,9 +61,10 @@ const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 						],
 					},
 					{
-						title: 'Software Engineer Intern',
-						organization: 'My Behavior Bridge (Quanticore LLC), Remote',
+						organization: 'My Behavior Bridge (Quanticore LLC)',
 						dates: 'Aug 2025 – Dec 2025',
+						title: 'Software Engineer Intern',
+						location: 'Remote',
 						bullets: [
 							'Implemented GraphQL schemas, resolvers, and MongoDB services in a TypeScript mobile backend with Clerk access control, enabling admin workflows for users and content.',
 							"Fixed ESLint and Linux build failures in GitHub Actions, restoring automated testing and deployment during the team's Agile sprint cycle.",
@@ -56,22 +76,24 @@ const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 				heading: 'Additional Experience',
 				entries: [
 					{
-						title: 'Graduate Research Assistant, Management Information Systems',
 						organization: 'University of Arizona, Valley Fever Project',
 						dates: 'Aug 2026 – Present',
+						title: 'Graduate Research Assistant, Management Information Systems',
+						location: 'Tucson, AZ',
 						bullets: [
-							'Built a Python and NumPy pipeline to turn de-identified clinical notes into record-level symptom features with negation handling.',
-							'Implemented latent class analysis from scratch and benchmarked clustering methods with scikit-learn, bootstrap resampling, and matched null controls.',
+							'Built a Python and NumPy pipeline to turn 714,000 de-identified EHR notes (12.1 million sentences) into record-level symptom features with negation handling.',
+							'Implemented latent class analysis from scratch and benchmarked clustering methods with scikit-learn, bootstrap resampling, and matched null controls, identifying documentation volume as a confounder.',
 						],
 					},
 					{
-						title: 'Graduate Research Assistant',
 						organization: 'University of Arizona, Eller Academic & Research Technologies Group',
 						dates: 'Aug 2026 – Present',
+						title: 'Graduate Research Assistant',
+						location: 'Tucson, AZ',
 						bullets: [
-							'Set up virtual machines and benchmarked disk configurations.',
-							'Built dashboards to track machine health and usage, helping the team spot inactive systems and where more capacity might be needed.',
-							'Maintained lab servers and resolved support requests, helping users regain access to instructional systems.',
+							'Provisioned Proxmox VMs and compared disk configurations with CrystalDiskMark, selecting a four-core EPYC VM with a single SCSI controller for migration testing.',
+							'Built Elastic dashboards to track machine health and user distribution, helping the team spot inactive systems and where more capacity might be needed.',
+							'Maintained lab servers and troubleshot SAL, Oracle, and remote desktop issues through Znuny, helping users regain access to instructional systems.',
 						],
 					},
 				],
@@ -80,7 +102,8 @@ const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 		projects: [
 			{
 				title: 'Pinkerton Family Dentistry Website',
-				link: 'https://pinkertondds.com',
+				link: 'pinkertondds.com',
+				href: 'https://pinkertondds.com',
 				bullets: [
 					'Shipped a 13-page practice website with React and TypeScript, HTML, CSS, Vite, and Tailwind CSS, replacing a locked template the practice could not maintain.',
 					"Recovered the site's domain after a DNS outage, diagnosing with whois and dig and completing an EPP registrar transfer to Vercel.",
@@ -88,7 +111,8 @@ const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 			},
 			{
 				title: 'Delta Chi Alumni Portal',
-				link: 'https://iamkimball.com',
+				link: 'iamkimball.com',
+				href: 'https://iamkimball.com',
 				bullets: [
 					'Launched an alumni networking platform with Django, PostgreSQL, and JavaScript, deployed to production on PythonAnywhere with role-based login over a directory of 1,000+ alumni records.',
 					'Built admin workflows and a newsletter feature for member updates, designed the login page, and added Django tests before deployment.',
@@ -98,40 +122,45 @@ const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 		skills: [
 			{ category: 'Programming Languages', items: ['Python', 'TypeScript', 'JavaScript', 'Java', 'SQL', 'HTML/CSS', 'PowerShell'] },
 			{ category: 'Frameworks & Libraries', items: ['React', 'Node.js', 'FastAPI', 'Django', 'Bootstrap', 'Tailwind CSS', 'pandas', 'scikit-learn'] },
-			{ category: 'Data & Storage', items: ['PostgreSQL', 'MongoDB', 'DynamoDB', 'Redis', 'NumPy', 'Data pipelines'] },
+			{ category: 'Data & Storage', items: ['PostgreSQL', 'MongoDB', 'DynamoDB', 'Redis', 'NumPy', 'data pipelines'] },
 			{ category: 'Cloud & DevOps', items: ['AWS (Lambda, API Gateway, Bedrock, SAM)', 'Docker', 'Kubernetes', 'Git', 'Linux', 'Vercel'] },
-			{ category: 'Testing & Design', items: ['GitHub Actions', 'Django tests', 'REST APIs', 'GraphQL', 'Role-based access', 'Agile/Scrum'] },
+			{ category: 'Testing & Design', items: ['GitHub Actions', 'Django tests', 'REST APIs', 'GraphQL', 'role-based access', 'Agile/Scrum'] },
 		],
 	},
-	data: {
+	mis: {
+		pdfPath: assetPath('RESUME_APURBO_MIS_GRAD.pdf'),
+		downloadName: 'Apurbo_Barua_MIS_Resume.pdf',
 		subtitle: 'Data Analytics | MIS Graduate Student',
 		experience: [
 			{
 				heading: 'Experience',
 				entries: [
 					{
-						title: 'Graduate Research Assistant, Management Information Systems',
 						organization: 'University of Arizona, Valley Fever Project',
 						dates: 'Aug 2026 – Present',
+						title: 'Graduate Research Assistant, Management Information Systems',
+						location: 'Tucson, AZ',
 						bullets: [
-							'Cleaned, segmented, and tagged de-identified clinical notes in Python, creating record-level symptom datasets with negation handling.',
-							'Tested six clustering methods against bootstrap samples and matched nulls.',
-							'Compared symptom timelines for Valley Fever and pneumonia and reported the results to faculty.',
+							'Cleaned, segmented, and tagged 714,000 de-identified EHR notes (12.1 million sentences) in Python, creating record-level symptom datasets with negation handling.',
+							'Tested six clustering methods against bootstrap samples and matched nulls, showing that documentation volume drove apparent symptom groups and shifting the analysis toward symptom timing.',
+							'Compared symptom timelines for cocci and pneumonia, identifying a rise in night sweats, weight loss, and chest pain before cocci diagnosis and reporting the pattern to faculty.',
 						],
 					},
 					{
-						title: 'Student Web Developer, Epidemiology & Biostatistics',
 						organization: 'University of Arizona, Zuckerman College of Public Health',
 						dates: 'Jun 2026 – Aug 2026',
+						title: 'Student Web Developer, Epidemiology & Biostatistics',
+						location: 'Tucson, AZ',
 						bullets: [
-							'Reconciled metrics across five institutional reports in Excel and checked outcomes for 216 graduates against source documents.',
+							'Reconciled metrics across five institutional reports in Excel and audited outcomes for 216 graduates, catching two figures that conflicted with source documents.',
 							'Redesigned and published a department page with Drupal, Bootstrap, custom HTML/JavaScript, and a news section. The team reported 10% more views after launch.',
 						],
 					},
 					{
-						title: 'Software Engineer, Immersion Learning Program (Client: PwC)',
 						organization: 'University of Arizona, Eller Partnerships Office',
 						dates: 'Jan 2026 – May 2026',
+						title: 'Software Engineer, Immersion Learning Program (Client: PwC)',
+						location: 'Tucson, AZ',
 						bullets: [
 							'Built a PostgreSQL-backed React/TypeScript dashboard with time-series capacity charts and gap heatmaps, giving planners one view of five enterprise systems.',
 							'Built a Claude 3 Haiku assistant on AWS Bedrock to translate plain-English questions into live SQL, letting managers query workforce data directly.',
@@ -144,6 +173,8 @@ const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 		projects: [
 			{
 				title: 'Coupon Campaign Analysis',
+				// No href: the repository is private, so a link would 404.
+				link: 'github.com/ApurboBarua17/coupon-campaign-roi',
 				bullets: [
 					'Built a 30-campaign PostgreSQL scorecard from 2.6M transaction lines, tracking revenue, redemption, and targeting so promotions could be compared beyond raw sales.',
 					"Used SQL and Power BI to show that $37 of Campaign 18's $38.87 weekly revenue gap existed before the promotion, leaving an observational $1.87 per targeted household per week.",
@@ -152,15 +183,17 @@ const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 			},
 			{
 				title: 'AgriSense',
-				link: 'https://github.com/ApurboBarua17/agrisense',
+				link: 'github.com/ApurboBarua17/agrisense',
+				href: 'https://github.com/ApurboBarua17/agrisense',
 				bullets: [
 					'Integrated Prophet with the USDA NASS API to forecast crop prices three weeks ahead, providing sell-timing guidance alongside disease results.',
-					'Routed jobs through Redis and stored outputs in PostgreSQL across five services, bringing image analysis and market results into one workflow.',
+					'Routed jobs through Redis and stored outputs in PostgreSQL across five FastAPI services, bringing image analysis and market results into one workflow.',
 				],
 			},
 			{
 				title: 'ResellIQ',
-				link: 'https://github.com/ApurboBarua17/resell-iq',
+				link: 'github.com/ApurboBarua17/resell-iq',
+				href: 'https://github.com/ApurboBarua17/resell-iq',
 				bullets: [
 					'Combined eBay/Discogs comparables, median/quartile statistics, and an LLM to produce condition-adjusted asking-price recommendations with confidence labels.',
 					'Built a React and FastAPI workflow with Redis caching, worker queues, and PostgreSQL history, letting users revisit prior price estimates.',
@@ -169,9 +202,9 @@ const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 		],
 		skills: [
 			{ category: 'Programming Languages', items: ['Python', 'SQL', 'TypeScript', 'JavaScript'] },
-			{ category: 'Data & Analysis', items: ['Excel', 'pandas', 'NumPy', 'SciPy', 'scikit-learn', 'Difference-in-differences', 'Clustering'] },
+			{ category: 'Data & Analysis', items: ['Excel', 'pandas', 'NumPy', 'SciPy', 'scikit-learn', 'difference-in-differences', 'clustering'] },
 			{ category: 'Databases & Reporting', items: ['PostgreSQL', 'Power BI', 'Power Query', 'DAX', 'Redis'] },
-			{ category: 'ML & AI', items: ['XGBoost', 'SHAP', 'Prophet', 'Latent class analysis', 'K-means', 'DBSCAN', 'AWS Bedrock'] },
+			{ category: 'ML & AI', items: ['XGBoost', 'SHAP', 'Prophet', 'latent class analysis', 'k-means', 'DBSCAN', 'AWS Bedrock'] },
 			{ category: 'Systems & Tools', items: ['Git', 'React', 'FastAPI', 'Django', 'GitHub Models'] },
 		],
 	},
@@ -199,7 +232,7 @@ export function ResumePage() {
 							</span>
 						</h1>
 						<p className="text-xl text-white max-w-3xl mx-auto leading-relaxed mb-8">
-							{availability.headline}. {availability.detail}
+							Download my resume or read it below.
 						</p>
 
 						{/* Resume version toggle */}
@@ -216,9 +249,9 @@ export function ResumePage() {
 									Software Engineering
 								</button>
 								<button
-									onClick={() => setMode('data')}
+									onClick={() => setMode('mis')}
 									className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
-										mode === 'data'
+										mode === 'mis'
 											? 'bg-gradient-to-r from-red-600 to-red-500 text-white shadow-lg shadow-red-500/25'
 											: 'text-muted-foreground hover:text-white'
 									}`}
@@ -228,15 +261,25 @@ export function ResumePage() {
 							</div>
 						</div>
 
-						<div className="flex justify-center">
+						<div className="flex flex-col sm:flex-row gap-4 justify-center">
 							<Button
 								asChild
 								className="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white px-8 py-3"
 							>
-								<Link to="/contact">
-									<Mail className="mr-2 w-5 h-5" />
-									Request the PDF
-								</Link>
+								<a href={config.pdfPath} download={config.downloadName}>
+									<Download className="mr-2 w-5 h-5" />
+									Download {mode === 'swe' ? 'SWE' : 'MIS'} PDF
+								</a>
+							</Button>
+							<Button
+								asChild
+								variant="outline"
+								className="border-red-500 text-red-400 hover:bg-red-500/10 px-8 py-3"
+							>
+								<a href={config.pdfPath} target="_blank" rel="noopener noreferrer">
+									<Eye className="mr-2 w-5 h-5" />
+									View {mode === 'swe' ? 'SWE' : 'MIS'} PDF
+								</a>
 							</Button>
 						</div>
 					</motion.div>
@@ -288,7 +331,7 @@ export function ResumePage() {
 												<div key={item.degree} className="flex flex-col sm:flex-row sm:justify-between gap-1">
 													<div>
 														<h4 className="text-xl font-semibold text-white">{item.degree}</h4>
-														<p className="text-lg text-white">{item.school} · {item.focus}</p>
+														<p className="text-lg text-white">{item.school}</p>
 													</div>
 													<span className="text-lg text-white whitespace-nowrap">{item.dates}</span>
 												</div>
@@ -306,7 +349,7 @@ export function ResumePage() {
 														<div className="flex flex-col sm:flex-row sm:justify-between gap-1 mb-2">
 															<div>
 																<h4 className="text-xl font-semibold text-white">{entry.title}</h4>
-																<p className="text-lg text-red-300">{entry.organization}</p>
+																<p className="text-lg text-red-300">{entry.organization} · {entry.location}</p>
 															</div>
 															<span className="text-lg text-white whitespace-nowrap">{entry.dates}</span>
 														</div>
@@ -323,16 +366,18 @@ export function ResumePage() {
 
 									{/* Projects */}
 									<section className="mb-8">
-										<h3 className="text-3xl font-bold text-red-400 mb-4">Key Projects</h3>
+										<h3 className="text-3xl font-bold text-red-400 mb-4">Projects</h3>
 										<div className="space-y-4">
 											{config.projects.map((project) => (
 												<div key={project.title}>
 													<div className="flex flex-wrap items-baseline gap-x-3 mb-1">
 														<h4 className="text-xl font-semibold text-white">{project.title}</h4>
-														{project.link && (
-															<a href={project.link} target="_blank" rel="noopener noreferrer" className="text-sm text-red-300 hover:underline break-all">
-																{project.link.replace('https://', '')}
+														{project.href ? (
+															<a href={project.href} target="_blank" rel="noopener noreferrer" className="text-sm text-red-300 hover:underline break-all">
+																{project.link}
 															</a>
+														) : (
+															<span className="text-sm text-red-300 break-all">{project.link}</span>
 														)}
 													</div>
 													<ul className="list-disc list-outside text-white text-lg space-y-1 ml-6">
@@ -364,15 +409,12 @@ export function ResumePage() {
 										</div>
 									</section>
 
-									{/* Certificates */}
+									{/* Certifications */}
 									<section>
-										<h3 className="text-3xl font-bold text-red-400 mb-4">Certificates</h3>
+										<h3 className="text-3xl font-bold text-red-400 mb-4">Certifications</h3>
 										<ul className="list-disc list-outside text-white text-lg space-y-1 ml-6">
-											{certificates.map((cert) => (
-												<li key={cert.credentialId}>
-													{cert.title}, {cert.issuer} ({cert.kind}, {cert.date})
-												</li>
-											))}
+											<li>IBM Generative AI Engineering (Coursera, 2025)</li>
+											<li>AWS Fundamentals (Coursera, 2025)</li>
 										</ul>
 									</section>
 								</div>

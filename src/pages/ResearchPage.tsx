@@ -14,6 +14,10 @@ const completed = [
     text: 'The pipeline tags the symptoms mentioned in each record. It handles negation, so a note that says "denies fever" is not counted as a patient with a fever.',
   },
   {
+    title: 'Finding social factors',
+    text: 'I also extracted social determinants of health from the notes. These are the living conditions, such as housing or insurance, that affect a person\'s health.',
+  },
+  {
     title: 'Testing for patient groups',
     text: 'I implemented latent class analysis from scratch and tested six clustering methods. Each was compared against bootstrap samples and matched random data, to check whether a group was real or would have appeared by chance.',
   },
@@ -96,8 +100,8 @@ export function ResearchPage() {
             <CardContent className="p-6">
               <h2 className="text-xl font-bold text-white mb-2">About the data</h2>
               <p className="text-white leading-relaxed">
-                The study uses de-identified clinical notes. No patient data appears on this site, and results
-                are not published here because the work is still under way.
+                The study uses de-identified clinical notes, and no patient data appears on this site.
+                The work is still under way.
               </p>
             </CardContent>
           </Card>
