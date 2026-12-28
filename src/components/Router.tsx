@@ -4,6 +4,7 @@ import { Layout } from './Layout';
 import { HomePage } from '../pages/HomePage';
 import { PortfolioPage } from '../pages/PortfolioPage';
 import { ExperiencePage } from '../pages/ExperiencePage';
+import { ResearchPage } from '../pages/ResearchPage';
 import { SkillsPage } from '../pages/SkillsPage';
 import { BlogsPage } from '../pages/BlogsPage';
 import { ResumePage } from '../pages/ResumePage';
@@ -18,6 +19,7 @@ function AppRoutes() {
           <Route path="/" element={<HomePage />} />
           <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/experience" element={<ExperiencePage />} />
+          <Route path="/research" element={<ResearchPage />} />
           <Route path="/skills" element={<SkillsPage />} />
           <Route path="/journal" element={<BlogsPage />} />
           <Route path="/resume" element={<ResumePage />} />

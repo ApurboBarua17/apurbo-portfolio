@@ -7,6 +7,7 @@ import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
 import { Label } from '../components/ui/label';
 import { contact } from '../utils/supabase/client';
+import { availability } from '../data/profile';
 
 export function ContactPage() {
   const [formData, setFormData] = useState({
@@ -121,8 +122,7 @@ export function ContactPage() {
               </span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              I'm open to Full-Time Roles in Software Engineering, AI/ML, or Data Science.
-              Let's discuss how I can contribute to your team!
+              Hiring for software engineering, data analytics or machine learning? I'd like to hear from you.
             </p>
           </motion.div>
 
@@ -137,13 +137,13 @@ export function ContactPage() {
               <CardContent className="p-6 text-center">
                 <div className="flex items-center justify-center space-x-3 mb-3">
                   <div className="w-3 h-3 bg-green-400 rounded-full pulse-glow"></div>
-                  <h3 className="text-lg font-semibold text-green-400">Currently Available</h3>
+                  <h3 className="text-lg font-semibold text-green-400">{availability.headline}</h3>
                 </div>
                 <p className="text-muted-foreground mb-4">
-                  Open to Full-Time Roles in Software Engineering, AI/ML, or Data Science
+                  {availability.detail}
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
-                  {['Software Engineering', 'AI/ML', 'Data Science', 'Full-Stack Development'].map((field) => (
+                  {availability.fields.map((field) => (
                     <span
                       key={field}
                       className="px-3 py-1 bg-green-500/10 text-green-400 border border-green-500/20 rounded-full text-sm font-medium"
@@ -316,9 +316,8 @@ export function ContactPage() {
                   Get In Touch
                 </h3>
                 <p className="text-muted-foreground leading-relaxed mb-8">
-                  I'm excited to explore opportunities where I can contribute my skills in software engineering, 
-                  AI/ML, and data science. Whether you're offering an internship, want to collaborate on a project, 
-                  or just want to chat about technology, I'd love to hear from you.
+                  Internships, full-time roles, research and project ideas are all welcome.
+                  Email is the best way to reach me.
                 </p>
               </div>
 

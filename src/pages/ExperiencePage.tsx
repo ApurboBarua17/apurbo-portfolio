@@ -1,90 +1,8 @@
 import { motion } from 'framer-motion';
-import { Calendar, MapPin, Award, TrendingUp } from 'lucide-react';
+import { Calendar, MapPin, Award } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
-
-const experiences = [
-	{
-		title: 'Software Engineer Intern',
-		company: 'PwC (through Eller Immersion Project Office / EPO)',
-		location: 'Tucson, AZ',
-		duration: 'Jan 2026 – May 2026',
-		description:
-			'Architected a full-stack workforce planning platform and built an agentic AI chatbot for PwC consultants through the Eller Immersion Project Office.',
-		achievements: [
-			'Architected a full-stack workforce planning platform (React, TypeScript, Node.js, AWS RDS PostgreSQL) consolidating 5 enterprise systems into a unified dashboard, deployed on AWS EC2',
-			'Built an agentic AI chatbot using Claude 3 Haiku via AWS Bedrock with a dual-pass engine that generates and executes live SQL',
-			'Developed an XGBoost model with SHAP explainability to predict project extension risk',
-		],
-		current: false,
-	},
-	{
-		title: 'Software Engineer Intern',
-		company: 'EduTrend (Quanticore LLC)',
-		location: 'Remote',
-		duration: 'Aug 2025 – Dec 2025',
-		description:
-			'Built backend services and authentication for a TypeScript mobile app, and stabilized the CI/CD pipeline.',
-		achievements: [
-			'Designed GraphQL schemas, resolvers, and MongoDB service layers in a TypeScript mobile backend',
-			'Built secure auth and role-based access control using Clerk with OAuth login flows',
-			'Resolved GitHub Actions CI/CD pipeline failures',
-		],
-		current: false,
-	},
-	{
-		title: 'Undergraduate Teaching Assistant (CS 110)',
-		company: 'University of Arizona',
-		location: 'Tucson, AZ',
-		duration: 'Jan 2024 – May 2026',
-		description:
-			'Taught data structures and algorithms while automating grading workflows to reclaim instructor time.',
-		achievements: [
-			'Built Python automation scripts for grading, cutting manual evaluation time by 10+ hours/week',
-			'Taught data structures and algorithms to 150+ students per semester',
-		],
-		current: false,
-	},
-	{
-		title: 'Resident Assistant',
-		company: 'University of Arizona',
-		location: 'Tucson, AZ',
-		duration: 'Aug 2024 – May 2026',
-		description: 'Leadership role managing residential community and student development programs.',
-		achievements: [
-			'Led "Late-Night Study Hub" with 35+ weekly attendees',
-			'Resolved student disputes and crisis situations',
-			'Boosted event participation by 65% through innovative programming',
-		],
-		current: false,
-	},
-	{
-		title: 'Scholarship Chair',
-		company: 'Delta Chi Fraternity',
-		location: 'Tucson, AZ',
-		duration: 'Nov 2023 – Dec 2025',
-		description: 'Led academic programs and coordinated educational initiatives for fraternity members.',
-		achievements: [
-			'Coordinated tutoring programs for members',
-			'Implemented academic tracking systems',
-			'Organized study groups and academic workshops',
-		],
-		current: false,
-	},
-	{
-		title: 'Undergraduate Teaching Assistant',
-		company: 'Math 100 - University of Arizona',
-		location: 'Tucson, AZ',
-		duration: 'Sep 2023 – Dec 2023',
-		description: 'Facilitated learning sessions for diverse student populations in mathematics.',
-		achievements: [
-			'Mentored 300+ students in mathematical concepts',
-			'Developed inclusive teaching strategies',
-			'Improved student engagement through interactive sessions',
-		],
-		current: false,
-	},
-];
+import { earlierRoles, roles } from '../data/profile';
 
 export function ExperiencePage() {
 	return (
@@ -102,11 +20,11 @@ export function ExperiencePage() {
 					>
 						<h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
 							<span className="bg-gradient-to-r from-foreground via-red-400 to-red-600 bg-clip-text text-transparent">
-								My Journey
+								Experience
 							</span>
 						</h1>
 						<p className="text-xl text-white max-w-3xl mx-auto leading-relaxed">
-							My professional and academic journey through software engineering, education, and leadership roles.
+							Research, software engineering and systems work, most recent first.
 						</p>
 					</motion.div>
 				</div>
@@ -120,9 +38,9 @@ export function ExperiencePage() {
 						<div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-red-500 via-red-400 to-red-300"></div>
 
 						<div className="space-y-12">
-							{experiences.map((experience, index) => (
+							{roles.map((experience, index) => (
 								<motion.div
-									key={`${experience.company}-${experience.duration}`}
+									key={`${experience.organization}-${experience.dates}`}
 									initial={{ opacity: 0, x: -50 }}
 									animate={{ opacity: 1, x: 0 }}
 									transition={{ duration: 0.6, delay: index * 0.1 }}
@@ -143,7 +61,7 @@ export function ExperiencePage() {
 														{experience.title}
 													</CardTitle>
 													<CardDescription className="text-red-400 font-medium text-lg">
-														{experience.company}
+														{experience.organization}
 													</CardDescription>
 												</div>
 												{experience.current && (
@@ -157,7 +75,7 @@ export function ExperiencePage() {
 											<div className="flex flex-wrap gap-4 text-sm text-white">
 												<div className="flex items-center space-x-2">
 													<Calendar className="h-4 w-4" />
-													<span>{experience.duration}</span>
+													<span>{experience.dates}</span>
 												</div>
 												<div className="flex items-center space-x-2">
 													<MapPin className="h-4 w-4" />
@@ -166,7 +84,7 @@ export function ExperiencePage() {
 											</div>
 
 											<p className="text-white leading-relaxed">
-												{experience.description}
+												{experience.summary}
 											</p>
 										</CardHeader>
 
@@ -174,10 +92,10 @@ export function ExperiencePage() {
 											<div className="space-y-3">
 												<h4 className="font-medium text-white flex items-center space-x-2">
 													<Award className="h-4 w-4 text-red-400" />
-													<span>Key Achievements</span>
+													<span>Highlights</span>
 												</h4>
 												<ul className="space-y-2">
-													{experience.achievements.map((achievement, idx) => (
+													{experience.highlights.map((achievement, idx) => (
 														<li key={idx} className="flex items-start space-x-3">
 															<div className="w-1.5 h-1.5 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
 															<span className="text-white">{achievement}</span>
@@ -192,42 +110,24 @@ export function ExperiencePage() {
 						</div>
 					</div>
 
-					{/* Summary Stats */}
-					<motion.div
-						initial={{ opacity: 0, y: 30 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ duration: 0.6, delay: 0.8 }}
-						className="mt-16"
-					>
+					{/* Earlier roles */}
+					<div className="mt-16">
+						<h2 className="text-2xl font-bold text-white mb-6">Earlier Roles</h2>
 						<Card className="glass-card border-red-500/20">
-							<CardHeader className="text-center">
-								<CardTitle className="text-2xl text-white flex items-center justify-center space-x-2">
-									<TrendingUp className="h-6 w-6 text-red-400" />
-									<span>Career Impact</span>
-								</CardTitle>
-							</CardHeader>
-							<CardContent>
-								<div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-									<div className="space-y-2">
-										<div className="text-3xl font-bold text-yellow-400">5</div>
-										<div className="text-white">Enterprise Systems Consolidated</div>
+							<CardContent className="p-6 divide-y divide-red-500/20">
+								{earlierRoles.map((role) => (
+									<div key={role.title} className="py-4 first:pt-0 last:pb-0">
+										<div className="flex flex-col sm:flex-row sm:justify-between gap-1">
+											<h3 className="font-semibold text-white">{role.title}</h3>
+											<span className="text-sm text-muted-foreground whitespace-nowrap">{role.dates}</span>
+										</div>
+										<p className="text-red-400 text-sm">{role.organization}</p>
+										<p className="text-white mt-1">{role.summary}</p>
 									</div>
-									<div className="space-y-2">
-										<div className="text-3xl font-bold text-red-400">750+</div>
-										<div className="text-white">Students Mentored</div>
-									</div>
-									<div className="space-y-2">
-										<div className="text-3xl font-bold text-green-400">65%</div>
-										<div className="text-white">Event Participation Increase</div>
-									</div>
-									<div className="space-y-2">
-										<div className="text-3xl font-bold text-blue-400">22%</div>
-										<div className="text-muted-foreground">Reduction in Failure Rate</div>
-									</div>
-								</div>
+								))}
 							</CardContent>
 						</Card>
-					</motion.div>
+					</div>
 				</div>
 			</section>
 		</div>

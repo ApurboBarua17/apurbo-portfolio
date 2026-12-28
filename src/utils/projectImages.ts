@@ -14,6 +14,10 @@ import huffmanEncoding from '../assets/HuffmanEncodig.png';
 import portfolioWebsite from '../assets/portfolio.png';
 import reselliq from '../assets/reselliq.png';
 import agrisense from '../assets/agrisense.png';
+import couponCampaign from '../assets/couponCampaign.png';
+import pinkerton from '../assets/pinkerton.jpg';
+import valleyFeverDemo from '../assets/valleyFeverDemo.png';
+import nycTaxi from '../assets/nycTaxi.png';
 
 // Export all project images
 export const projectImages = {
@@ -32,6 +36,10 @@ export const projectImages = {
   portfolioWebsite,
   reselliq,
   agrisense,
+  couponCampaign,
+  pinkerton,
+  valleyFeverDemo,
+  nycTaxi,
 };
 
 // Helper function to get image by name

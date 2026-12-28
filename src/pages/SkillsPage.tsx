@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Code, Database, Brain, Globe, GitBranch, Award, Trophy, Star } from 'lucide-react';
+import { BarChart3, Code, Database, Brain, Globe, GitBranch, Award, Trophy, Star } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 
@@ -7,7 +7,7 @@ const skillCategories = [
   {
     title: "Programming Languages",
     icon: Code,
-    skills: ["Python", "Java", "TypeScript", "JavaScript", "SQL", "C", "R", "MATLAB"],
+    skills: ["Python", "Java", "TypeScript", "JavaScript", "SQL", "PowerShell", "C", "R", "MATLAB"],
     color: "red"
   },
   {
@@ -19,13 +19,19 @@ const skillCategories = [
   {
     title: "Frontend",
     icon: Globe,
-    skills: ["React", "React Native", "Streamlit", "Vite", "Expo", "HTML", "CSS", "Tailwind CSS"],
+    skills: ["React", "React Native", "Streamlit", "Vite", "Expo", "HTML", "CSS", "Tailwind CSS", "Bootstrap"],
     color: "orange"
   },
   {
-    title: "AI/ML & Data Science",
+    title: "Data & Analytics",
+    icon: BarChart3,
+    skills: ["Power BI", "Power Query", "DAX", "Excel", "pandas", "NumPy", "SciPy", "Difference-in-Differences", "Clustering", "Data Pipelines", "Jupyter"],
+    color: "blue"
+  },
+  {
+    title: "Machine Learning & AI",
     icon: Brain,
-    skills: ["PyTorch", "TensorFlow", "scikit-learn", "XGBoost", "Meta Prophet", "Hugging Face", "LangChain", "RAG", "LLMs", "Pandas", "AWS Bedrock", "OpenAI/GitHub Models", "SHAP"],
+    skills: ["scikit-learn", "XGBoost", "SHAP", "Prophet", "Latent Class Analysis", "PyTorch", "TensorFlow", "Hugging Face", "LangChain", "RAG", "AWS Bedrock", "GitHub Models"],
     color: "purple"
   },
   {
@@ -35,9 +41,9 @@ const skillCategories = [
     color: "blue"
   },
   {
-    title: "DevOps & Tools",
+    title: "DevOps & Systems",
     icon: GitBranch,
-    skills: ["Docker", "Kubernetes", "KEDA", "Git", "GitHub Actions (CI/CD)", "Linux/Unix", "Agile/Scrum", "CloudWatch", "Jupyter"],
+    skills: ["Docker", "Kubernetes", "KEDA", "Git", "GitHub Actions (CI/CD)", "Linux/Unix", "Agile/Scrum", "CloudWatch", "Windows Server", "Virtual Machines", "Vercel"],
     color: "green"
   }
 ];
@@ -45,31 +51,31 @@ const skillCategories = [
 const awards = [
   {
     title: "Global Wildcat Scholarship",
-    description: "Merit-based scholarship recognizing academic excellence and potential",
+    description: "Merit-based scholarship",
     icon: Trophy,
     color: "yellow"
   },
   {
     title: "Dean's List (3x)",
-    description: "Achieved Dean's List recognition for three consecutive semesters",
+    description: "Three consecutive semesters",
     icon: Star,
     color: "blue"
   },
   {
-    title: "Academic Year Academic Distinction",
-    description: "Recognized for outstanding academic performance throughout the year",
+    title: "Academic Distinction",
+    description: "Awarded for a full academic year",
     icon: Award,
     color: "purple"
   },
   {
     title: "Honorable Mention",
-    description: "Special recognition for exceptional contributions and achievements",
+    description: "University of Arizona academic honor",
     icon: Award,
     color: "green"
   },
   {
     title: "Dean's List with Distinction",
-    description: "Highest level of academic recognition for exceptional performance",
+    description: "University of Arizona academic honor",
     icon: Trophy,
     color: "red"
   }
@@ -95,7 +101,7 @@ export function SkillsPage() {
               </span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              A comprehensive toolkit spanning software engineering, AI/ML, cloud technologies, and data science.
+              Languages, frameworks and tools I have used in jobs, research, coursework and projects.
             </p>
           </motion.div>
 
@@ -145,36 +151,6 @@ export function SkillsPage() {
             })}
           </div>
 
-          {/* Technical Proficiency Summary */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.8 }}
-            className="mt-16 text-center"
-          >
-            <Card className="glass-card border-red-500/20 max-w-4xl mx-auto">
-              <CardContent className="p-8">
-                <h3 className="text-2xl font-bold text-foreground mb-4">
-                  Areas of Expertise
-                </h3>
-                <div className="grid md:grid-cols-3 gap-6 text-center">
-                  <div className="space-y-2">
-                    <div className="text-3xl font-bold text-red-400">3+</div>
-                    <div className="text-muted-foreground">Years of Programming</div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="text-3xl font-bold text-orange-400">15+</div>
-                    <div className="text-muted-foreground">Technologies Mastered</div>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="text-3xl font-bold text-green-400">11+</div>
-                    <div className="text-muted-foreground">Projects Completed</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
           {/* Awards & Recognition Section */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -183,17 +159,13 @@ export function SkillsPage() {
             className="mt-16"
           >
             <div className="text-center mb-12">
-              <div className="flex items-center justify-center space-x-2 text-red-400 mb-4">
-                <Trophy className="h-6 w-6" />
-                <span className="text-lg font-medium">Academic Excellence</span>
-              </div>
               <h3 className="text-3xl font-bold mb-4">
                 <span className="bg-gradient-to-r from-foreground via-red-400 to-red-600 bg-clip-text text-transparent">
-                  Awards & Recognition
+                  Academic Honors
                 </span>
               </h3>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Recognition for academic achievements and contributions to the university community
+                Received during my undergraduate degree at the University of Arizona
               </p>
             </div>
 

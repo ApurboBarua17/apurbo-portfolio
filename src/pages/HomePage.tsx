@@ -1,49 +1,37 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Download, Mail, Github, Linkedin, Sparkles, Award, ExternalLink, Code2 } from 'lucide-react';
+import { ArrowRight, Mail, Github, Linkedin, Sparkles, ExternalLink, Code2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { ScrollAnimation, StaggerAnimation } from '../components/ScrollAnimation';
-import { projectImages } from '../utils/projectImages';
+import { availability, certificates, links } from '../data/profile';
+import { featuredProjects } from '../data/projects';
 import { assetPath } from '../utils/assetPath';
 
 export function HomePage() {
   const [imageError, setImageError] = useState(false);
 
-  const stats = [
-    { number: '3+', label: 'Years Programming' },
-    { number: '15+', label: 'Technologies' },
-    { number: '11+', label: 'Projects Completed' },
-    { number: '600+', label: 'Students Mentored' },
-  ];
-
-  const certifications = [
+  const current = [
     {
-      title: 'IBM Generative AI Engineering Specialization',
-      issuer: 'IBM',
-      date: 'Jul 2025',
-      credentialId: 'JFRCITYL2F8Y',
-      logo: assetPath('ibm-logo.png'), // You'll need to add this logo to your public folder
-      link: 'https://www.coursera.org/account/accomplishments/specialization/JFRCITYL2F8Y?trk=public_profile_see-credential'
+      title: 'Graduate student',
+      text: 'M.S. in Management Information Systems, Business Intelligence & Analytics, at the Eller College of Management. Graduating December 2027.',
+      to: '/resume',
+      link: 'See my resume',
     },
     {
-      title: 'Architecting Solutions on AWS',
-      issuer: 'Amazon Web Services',
-      date: 'Jun 2025',
-      credentialId: 'RDY70QW0WKPI',
-      logo: assetPath('aws-logo.png'), // You'll need to add this logo to your public folder
-      link: 'https://www.coursera.org/account/accomplishments/verify/RDY70QW0WKPI?trk=public_profile_see-credential'
+      title: 'Valley Fever research',
+      text: 'As a graduate research assistant, I turn de-identified clinical notes into data that can be used to compare Valley Fever with pneumonia.',
+      to: '/research',
+      link: 'Read about the research',
     },
     {
-      title: 'AWS Fundamentals',
-      issuer: 'Amazon Web Services',
-      date: 'Jun 2025',
-      credentialId: 'W00TNWDF4MA9',
-      logo: assetPath('aws-logo.png'), // You'll need to add this logo to your public folder
-      link: 'https://www.coursera.org/account/accomplishments/specialization/W00TNWDF4MA9?trk=public_profile_see-credential'
+      title: 'Eller Academic & Research Technologies',
+      text: 'As a graduate research assistant, I help run the servers and virtual machines behind instructional computing at Eller.',
+      to: '/experience',
+      link: 'See my experience',
     },
   ];
 
@@ -97,10 +85,10 @@ export function HomePage() {
                   className="space-y-2"
                 >
                   <p className="text-xl sm:text-2xl text-red-400 font-semibold">
-                    Software Engineer
+                    Software Engineer and Graduate Researcher
                   </p>
                   <p className="text-lg text-muted-foreground">
-                    CS @ University of Arizona | AI/ML Engineer | Full-Stack Developer | Teaching Assistant
+                    M.S. MIS student and B.S. Computer Science graduate, University of Arizona
                   </p>
                 </motion.div>
               </div>
@@ -112,9 +100,8 @@ export function HomePage() {
                 className="space-y-6"
               >
                 <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl">
-                  Computer Science graduate from the University of Arizona (May 2026) with experience building production software across backend systems, cloud infrastructure, and AI-powered applications. I'm passionate about solving real-world problems through software engineering and AI. 
-                  I build full-stack web applications, visualize data to uncover hidden trends, and create 
-                  engaging learning experiences for students.
+                  I build web applications and data pipelines, and I research Valley Fever using clinical notes.
+                  I have a computer science degree and am now studying business intelligence and analytics.
                 </p>
                 
                 <Card className="glass-card border-red-500/20 p-6">
@@ -122,11 +109,12 @@ export function HomePage() {
                     <div className="flex items-center space-x-3">
                       <div className="w-3 h-3 bg-green-400 rounded-full pulse-glow"></div>
                       <p className="text-foreground font-medium">
-                        Open to Full-Time Roles in
+                        {availability.headline}
                       </p>
                     </div>
+                    <p className="mt-1 text-muted-foreground">{availability.detail}</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {['Software Engineering', 'AI/ML', 'Data Science'].map((field) => (
+                      {availability.fields.map((field) => (
                         <span
                           key={field}
                           className="px-3 py-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full text-sm font-medium"
@@ -176,8 +164,8 @@ export function HomePage() {
                 className="flex space-x-6 pt-4"
               >
                 {[
-                  { Icon: Linkedin, href: 'https://linkedin.com/in/apurbo-barua17', label: 'LinkedIn' },
-                  { Icon: Github, href: 'https://github.com/ApurboBarua17', label: 'GitHub' },
+                  { Icon: Linkedin, href: links.linkedin, label: 'LinkedIn' },
+                  { Icon: Github, href: links.github, label: 'GitHub' },
                   { Icon: Mail, href: 'mailto:apurboctgs11@gmail.com', label: 'Email' }
                 ].map(({ Icon, href, label }) => (
                   <a
@@ -244,24 +232,27 @@ export function HomePage() {
         </motion.div>
       </section>
 
-      {/* Quick Stats Section */}
+      {/* What I'm doing now */}
       <section className="py-20 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollAnimation direction="up" duration={0.8}>
-            <StaggerAnimation staggerDelay={0.1} className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-              {stats.map((stat) => (
-                <div key={stat.label} className="text-center">
-                  <Card className="glass-card border-red-500/20 hover-lift">
-                    <CardContent className="p-6">
-                      <div className="text-3xl lg:text-4xl font-bold text-red-400 mb-2">
-                        {stat.number}
-                      </div>
-                      <div className="text-muted-foreground font-medium">
-                        {stat.label}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
+            <h2 className="text-3xl lg:text-4xl font-bold mb-12 text-center">
+              <span className="bg-gradient-to-r from-foreground via-red-400 to-red-600 bg-clip-text text-transparent">
+                What I'm Doing Now
+              </span>
+            </h2>
+            <StaggerAnimation staggerDelay={0.1} className="grid md:grid-cols-3 gap-8">
+              {current.map((item) => (
+                <Card key={item.title} className="glass-card border-red-500/20 hover-lift h-full">
+                  <CardContent className="p-6 flex flex-col h-full">
+                    <h3 className="text-xl font-bold text-foreground mb-3">{item.title}</h3>
+                    <p className="text-muted-foreground leading-relaxed mb-4">{item.text}</p>
+                    <Link to={item.to} className="mt-auto text-red-400 hover:text-red-300 font-medium inline-flex items-center">
+                      {item.link}
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                  </CardContent>
+                </Card>
               ))}
             </StaggerAnimation>
           </ScrollAnimation>
@@ -284,104 +275,61 @@ export function HomePage() {
                 </span>
               </h2>
               <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-                Recent projects spanning full-stack development, AI/ML, and cloud-native architecture
+                Data analysis, client work and full-stack applications
               </p>
             </div>
           </ScrollAnimation>
 
           <ScrollAnimation direction="up" duration={0.8} delay={0.2}>
             <StaggerAnimation staggerDelay={0.15} className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-              {/* ResellIQ */}
-              <Card className="overflow-hidden glass-card border-red-500/20 hover-lift group h-full">
-                <div className="aspect-video relative overflow-hidden">
-                  <img
-                    src={projectImages.reselliq}
-                    alt="ResellIQ dashboard showing eBay comparable listings, price statistics, and AI-generated listing copy"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  <div className="absolute top-4 left-4">
-                    <Badge className="bg-red-600 text-white">Featured</Badge>
+              {featuredProjects.map((project) => (
+                <Card key={project.id} className="overflow-hidden glass-card border-red-500/20 hover-lift group h-full">
+                  <div className="aspect-video relative overflow-hidden">
+                    <img
+                      src={project.image}
+                      alt={project.imageAlt}
+                      className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                    />
                   </div>
-                  <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex space-x-2">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="bg-card/90"
-                      onClick={() => window.open('https://github.com/ApurboBarua17/resell-iq', '_blank')}
-                    >
-                      <Github className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <Badge variant="outline" className="border-red-500/50 text-red-400">Full-Stack</Badge>
-                    <Code2 className="h-5 w-5 text-red-400" />
-                  </div>
-                  <CardTitle className="text-xl text-white group-hover:text-red-400 transition-colors duration-300">
-                    ResellIQ — Resale Price Intelligence
-                  </CardTitle>
-                  <CardDescription className="text-white leading-relaxed">
-                    AI-powered pricing tool for secondhand sellers. Describe an item → get eBay comparable listings, price statistics, and an LLM-generated listing title and description. Built with cache-aside Redis, fixed-size worker pool, and FastAPI.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2">
-                    {['React', 'FastAPI', 'Redis', 'PostgreSQL', 'Kubernetes', 'eBay API', 'GPT-4o-mini'].map((tech) => (
-                      <Badge key={tech} variant="secondary" className="bg-red-500/10 text-white border-red-500/30 text-xs">
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* AgriSense */}
-              <Card className="overflow-hidden glass-card border-red-500/20 hover-lift group h-full">
-                <div className="aspect-video relative overflow-hidden">
-                  <img
-                    src={projectImages.agrisense}
-                    alt="AgriSense platform showing crop disease diagnosis, treatment recommendations, and market price forecast"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  <div className="absolute top-4 left-4">
-                    <Badge className="bg-red-600 text-white">Featured</Badge>
-                  </div>
-                  <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex space-x-2">
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="bg-card/90"
-                      onClick={() => window.open('https://github.com/ApurboBarua17/agrisense', '_blank')}
-                    >
-                      <Github className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <Badge variant="outline" className="border-red-500/50 text-red-400">AI/ML</Badge>
-                    <Code2 className="h-5 w-5 text-red-400" />
-                  </div>
-                  <CardTitle className="text-xl text-white group-hover:text-red-400 transition-colors duration-300">
-                    AgriSense — Crop Disease & Market Intelligence
-                  </CardTitle>
-                  <CardDescription className="text-white leading-relaxed">
-                    Hackathon-winning AI agent: upload a crop photo → HuggingFace disease detection → Azure AI Foundry USDA-grounded treatment → Prophet market forecasting. KEDA-based Kubernetes autoscaling from 0→10 pods.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2">
-                    {['Kubernetes', 'KEDA', 'Azure AI Foundry', 'HuggingFace', 'Prophet', 'FastAPI', 'Streamlit'].map((tech) => (
-                      <Badge key={tech} variant="secondary" className="bg-red-500/10 text-white border-red-500/30 text-xs">
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline" className="border-red-500/50 text-red-400">{project.category}</Badge>
+                      <Code2 className="h-5 w-5 text-red-400" />
+                    </div>
+                    <CardTitle className="text-xl text-white group-hover:text-red-400 transition-colors duration-300">
+                      {project.title}
+                    </CardTitle>
+                    <CardDescription className="text-white leading-relaxed">
+                      {project.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-2">
+                      {project.tech.map((tech) => (
+                        <Badge key={tech} variant="secondary" className="bg-red-500/10 text-white border-red-500/30 text-xs">
+                          {tech}
+                        </Badge>
+                      ))}
+                    </div>
+                    {(project.githubUrl || project.liveUrl) && (
+                      <div className="flex gap-6 mt-4">
+                        {project.githubUrl && (
+                          <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="text-red-400 hover:text-red-300 text-sm font-medium inline-flex items-center">
+                            <Github className="h-4 w-4 mr-2" />
+                            GitHub
+                          </a>
+                        )}
+                        {project.liveUrl && (
+                          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="text-red-400 hover:text-red-300 text-sm font-medium inline-flex items-center">
+                            <ExternalLink className="h-4 w-4 mr-2" />
+                            Visit website
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
             </StaggerAnimation>
           </ScrollAnimation>
 
@@ -402,50 +350,32 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Certifications Section */}
+      {/* Certificates Section */}
       <section className="py-20 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollAnimation direction="up" duration={0.8}>
             <div className="text-center mb-16">
-              <div className="flex items-center justify-center space-x-2 text-red-400 mb-4">
-                <Award className="h-6 w-6" />
-                <span className="text-lg font-medium">Professional Certifications</span>
-              </div>
               <h2 className="text-3xl lg:text-4xl font-bold mb-4">
                 <span className="bg-gradient-to-r from-foreground via-red-400 to-red-600 bg-clip-text text-transparent">
-                  Industry Recognized Credentials
+                  Professional Certificates
                 </span>
               </h2>
               <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-                Continuously learning and earning certifications in cutting-edge technologies
+                Courses and specializations completed on Coursera
               </p>
             </div>
           </ScrollAnimation>
 
           <ScrollAnimation direction="up" duration={0.8} delay={0.2}>
             <StaggerAnimation staggerDelay={0.15} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {certifications.map((cert, index) => (
+              {certificates.map((cert, index) => (
                 <Card key={index} className="glass-card border-red-500/20 hover-lift group h-full">
                   <CardContent className="p-6 flex flex-col h-full">
                     <div className="flex items-start space-x-4 mb-4">
                       <div className="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-white rounded-lg p-2">
-                        <img 
-                          src={cert.logo} 
-                          alt={`${cert.issuer} logo`}
-                          className="w-full h-full object-contain"
-                          onError={(e) => {
-                            // Fallback to text if logo fails to load
-                            const target = e.target as HTMLImageElement;
-                            target.style.display = 'none';
-                            const parent = target.parentElement;
-                            if (parent && !parent.querySelector('.fallback-text')) {
-                              const fallback = document.createElement('div');
-                              fallback.className = 'fallback-text text-xs font-bold text-gray-800 text-center leading-tight';
-                              fallback.textContent = cert.issuer === 'IBM' ? 'IBM' : 'AWS';
-                              parent.appendChild(fallback);
-                            }
-                          }}
-                        />
+                        <span className="text-xs font-bold text-gray-800">
+                          {cert.issuer === 'IBM' ? 'IBM' : 'AWS'}
+                        </span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-bold text-lg text-foreground mb-1 group-hover:text-red-400 transition-colors">
@@ -455,7 +385,7 @@ export function HomePage() {
                           {cert.issuer}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          Issued {cert.date}
+                          {cert.kind}, {cert.date}
                         </p>
                       </div>
                     </div>
@@ -473,7 +403,7 @@ export function HomePage() {
                         className="w-full border-red-500/20 text-red-400 hover:bg-red-500/10 hover:border-red-500/40 group"
                         onClick={() => window.open(cert.link, '_blank')}
                       >
-                        <span>View Credential</span>
+                        <span>Verify on Coursera</span>
                         <ExternalLink className="ml-2 h-4 w-4 group-hover:scale-110 transition-transform" />
                       </Button>
                     </div>

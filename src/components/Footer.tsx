@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Github, Linkedin, Mail, ArrowUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from './ui/button';
+import { availability } from '../data/profile';
 
 export function Footer() {
   const scrollToTop = () => {
@@ -25,9 +26,11 @@ export function Footer() {
 
   const navLinks = [
     { name: 'Home', path: '/' },
-    { name: 'Portfolio', path: '/portfolio' },
+    { name: 'Projects', path: '/portfolio' },
     { name: 'Experience', path: '/experience' },
+    { name: 'Research', path: '/research' },
     { name: 'Skills', path: '/skills' },
+    { name: 'Resume', path: '/resume' },
     { name: 'Contact', path: '/contact' }
   ];
 
@@ -45,7 +48,7 @@ export function Footer() {
                 Apurbo Barua
               </Link>
               <p className="text-white leading-relaxed">
-                Software Engineer passionate about creating innovative solutions through technology and AI.
+                Software engineer and MIS graduate student at the University of Arizona.
               </p>
               <div className="flex space-x-4">
                 <a
@@ -96,7 +99,7 @@ export function Footer() {
             <div className="space-y-4">
               <h4 className="font-semibold text-white">Let's Work Together</h4>
               <p className="text-white text-sm">
-                Seeking Summer 2026 internships in Software Engineering, AI/ML, or Data Science.
+                {availability.headline}. {availability.detail}
               </p>
               <Link to="/contact">
                 <Button 

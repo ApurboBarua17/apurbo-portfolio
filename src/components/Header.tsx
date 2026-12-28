@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Briefcase, User, Code, BookOpen, FileText, Mail } from 'lucide-react';
+import { Menu, X, Home, Briefcase, User, Code, BookOpen, FileText, FlaskConical, Mail } from 'lucide-react';
 import { Button } from './ui/button';
 import { Link, useLocation } from 'react-router-dom';
 
 const navItems = [
   { id: 'hero', label: 'Home', icon: Home, path: '/' },
-  { id: 'portfolio', label: 'Portfolio', icon: Briefcase, path: '/portfolio' },
+  { id: 'portfolio', label: 'Projects', icon: Briefcase, path: '/portfolio' },
   { id: 'experience', label: 'Experience', icon: User, path: '/experience' },
+  { id: 'research', label: 'Research', icon: FlaskConical, path: '/research' },
   { id: 'skills', label: 'Skills', icon: Code, path: '/skills' },
   { id: 'journal', label: 'Journal', icon: BookOpen, path: '/journal' },
   { id: 'resume', label: 'Resume', icon: FileText, path: '/resume' },
@@ -46,7 +47,7 @@ export function Header() {
           </motion.div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-1">
+          <nav className="hidden lg:flex items-center space-x-1">
             {navItems.map((item, index) => {
               const IconComponent = item.icon;
               const isActive = activeSection === item.id;
@@ -85,7 +86,7 @@ export function Header() {
           </nav>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="lg:hidden">
             <Button
               variant="ghost"
               size="sm"
@@ -104,7 +105,7 @@ export function Header() {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="md:hidden overflow-hidden"
+              className="lg:hidden overflow-hidden"
             >
               <div className="px-2 pt-2 pb-3 space-y-1 glass border-t border-red-500/20 mt-2">
                 {navItems.map((item, index) => {
