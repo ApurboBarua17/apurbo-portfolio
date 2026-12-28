@@ -19,8 +19,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['Anybody', 'Arial Black', 'sans-serif'],
-        sans: ['"Funnel Sans"', 'system-ui', 'sans-serif'],
+        display: ['"Anybody Variable"', 'Arial Black', 'sans-serif'],
+        sans: ['"Funnel Sans Variable"', 'system-ui', 'sans-serif'],
       },
       colors: {
         night: 'rgb(7 4 15 / <alpha-value>)',
