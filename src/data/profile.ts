@@ -9,7 +9,7 @@ export const links = {
 export const availability = {
   headline: 'Open to Summer 2027 internships',
   detail: 'Available full-time from January 2028.',
-  fields: ['Software Engineering', 'Data Analytics', 'Machine Learning'],
+  roles: ['Software Engineer', 'AI/ML Engineer', 'Data Analyst', 'Business Intelligence Analyst', 'Business Analyst'],
 };
 
 export const education = [

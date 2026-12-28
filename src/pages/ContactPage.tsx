@@ -122,7 +122,7 @@ export function ContactPage() {
               </span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Hiring for software engineering, data analytics or machine learning? I'd like to hear from you.
+              I'm looking for software, AI/ML, data, business intelligence and business analyst roles. If you're hiring, I'd like to hear from you.
             </p>
           </motion.div>
 
@@ -140,15 +140,15 @@ export function ContactPage() {
                   <h3 className="text-lg font-semibold text-green-400">{availability.headline}</h3>
                 </div>
                 <p className="text-muted-foreground mb-4">
-                  {availability.detail}
+                  {availability.detail} Roles I'm seeking:
                 </p>
                 <div className="flex flex-wrap justify-center gap-2">
-                  {availability.fields.map((field) => (
+                  {availability.roles.map((role) => (
                     <span
-                      key={field}
+                      key={role}
                       className="px-3 py-1 bg-green-500/10 text-green-400 border border-green-500/20 rounded-full text-sm font-medium"
                     >
-                      {field}
+                      {role}
                     </span>
                   ))}
                 </div>

@@ -130,7 +130,7 @@ const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 	mis: {
 		pdfPath: assetPath('RESUME_APURBO_MIS_GRAD.pdf'),
 		downloadName: 'Apurbo_Barua_MIS_Resume.pdf',
-		subtitle: 'Data Analytics | MIS Graduate Student',
+		subtitle: 'Data & Business Intelligence | MIS Graduate Student',
 		experience: [
 			{
 				heading: 'Experience',

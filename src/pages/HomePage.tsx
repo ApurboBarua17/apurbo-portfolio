@@ -113,13 +113,14 @@ export function HomePage() {
                       </p>
                     </div>
                     <p className="mt-1 text-muted-foreground">{availability.detail}</p>
+                    <p className="mt-3 text-sm text-foreground">Roles I'm seeking:</p>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {availability.fields.map((field) => (
+                      {availability.roles.map((role) => (
                         <span
-                          key={field}
+                          key={role}
                           className="px-3 py-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full text-sm font-medium"
                         >
-                          {field}
+                          {role}
                         </span>
                       ))}
                     </div>
