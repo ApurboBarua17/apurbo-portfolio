@@ -16,7 +16,6 @@ import reselliq from '../assets/reselliq.png';
 import agrisense from '../assets/agrisense.png';
 import couponCampaign from '../assets/couponCampaign.png';
 import pinkerton from '../assets/pinkerton.jpg';
-import valleyFeverDemo from '../assets/valleyFeverDemo.png';
 import nycTaxi from '../assets/nycTaxi.png';
 
 // Export all project images
@@ -38,7 +37,6 @@ export const projectImages = {
   agrisense,
   couponCampaign,
   pinkerton,
-  valleyFeverDemo,
   nycTaxi,
 };
 

@@ -28,7 +28,6 @@ export function Footer() {
     { name: 'Home', path: '/' },
     { name: 'Projects', path: '/portfolio' },
     { name: 'Experience', path: '/experience' },
-    { name: 'Research', path: '/research' },
     { name: 'Skills', path: '/skills' },
     { name: 'Resume', path: '/resume' },
     { name: 'Contact', path: '/contact' }

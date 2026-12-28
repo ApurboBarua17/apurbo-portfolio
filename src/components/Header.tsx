@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, Briefcase, User, Code, BookOpen, FileText, FlaskConical, Mail } from 'lucide-react';
+import { Menu, X, Home, Briefcase, User, Code, BookOpen, FileText, Mail } from 'lucide-react';
 import { Button } from './ui/button';
 import { Link, useLocation } from 'react-router-dom';
 
@@ -8,7 +8,6 @@ const navItems = [
   { id: 'hero', label: 'Home', icon: Home, path: '/' },
   { id: 'portfolio', label: 'Projects', icon: Briefcase, path: '/portfolio' },
   { id: 'experience', label: 'Experience', icon: User, path: '/experience' },
-  { id: 'research', label: 'Research', icon: FlaskConical, path: '/research' },
   { id: 'skills', label: 'Skills', icon: Code, path: '/skills' },
   { id: 'journal', label: 'Journal', icon: BookOpen, path: '/journal' },
   { id: 'resume', label: 'Resume', icon: FileText, path: '/resume' },

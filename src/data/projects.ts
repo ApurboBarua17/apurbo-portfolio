@@ -155,17 +155,6 @@ export const projects: Project[] = [
     imageAlt: 'Illustration of the ResellIQ price estimate screen',
   },
   {
-    id: 19,
-    title: 'Valley Fever Patient Grouping Demo',
-    description:
-      'Groups 1,200 synthetic patients by symptoms and social factors, using published Arizona statistics. It contains no real patients, and its patterns are not clinical findings.',
-    tech: ['Python', 'scikit-learn', 'K-means', 'PCA', 'pandas'],
-    category: 'Data & Analytics',
-    githubUrl: 'https://github.com/ApurboBarua17/valley-fever-patient-grouping',
-    image: projectImages.valleyFeverDemo,
-    imageAlt: 'Scatter plots of synthetic Valley Fever patients colored by cluster',
-  },
-  {
     id: 13,
     title: 'UA CS Degree Planner',
     description:

@@ -24,8 +24,8 @@ export function HomePage() {
     {
       title: 'Valley Fever research',
       text: 'As a graduate research assistant, I turn de-identified clinical notes into data that can be used to compare Valley Fever with pneumonia.',
-      to: '/research',
-      link: 'Read about the research',
+      to: '/experience',
+      link: 'See my experience',
     },
     {
       title: 'Eller Academic & Research Technologies',
