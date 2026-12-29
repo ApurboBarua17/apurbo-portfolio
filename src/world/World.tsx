@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { assetPath } from '../utils/assetPath';
+import { SKY, paintings } from './paintings';
 import { world } from './world';
 
-const SKY = window.innerWidth < 700 ? 'sky-small' : 'sky';
-
-/** True when no graphics card is available, so the processor would have to draw every frame. */
-function drawnByProcessor() {
-  if (new URLSearchParams(window.location.search).get('world') === '3d') return false;
-  const gl = document.createElement('canvas').getContext('webgl2');
-  if (!gl) return true;
+/** Opens the canvas for drawing. Answers null when no graphics card is available, so the processor would have to draw every frame. */
+function contextOf(canvas: HTMLCanvasElement) {
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+  if (!gl || new URLSearchParams(window.location.search).get('world') === '3d') return gl;
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  if (!/swiftshader|llvmpipe|basic render|software/i.test(name)) return gl;
   gl.getExtension('WEBGL_lose_context')?.loseContext();
-  return /swiftshader|llvmpipe|basic render|software/i.test(name);
+  return null;
 }
 
 /** Pictures of the finished city, for machines that cannot draw it live. */
@@ -30,7 +29,7 @@ function Stills() {
   );
 }
 
-/** The storm and the city behind every page. Loads after the page itself has painted. */
+/** The storm and the city behind every page. Its code is downloaded along with the page and starts as soon as that has painted. */
 export function World() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<'sky' | 'live' | 'still'>('sky');
@@ -40,13 +39,13 @@ export function World() {
     let engine: { dispose(): void } | null = null;
     let gone = false;
     const load = async () => {
-      if (drawnByProcessor()) return setMode('still');
+      const context = canvas.current && contextOf(canvas.current);
+      if (!context) return setMode('still');
       try {
         const { Engine } = await import('./engine');
         if (gone || !canvas.current) return;
-        const next = new Engine(canvas.current, {
-          base: import.meta.env.BASE_URL,
-          sky: SKY,
+        const next = new Engine(canvas.current, context, {
+          paintings,
           calm: !!calm,
           tooSlow: () => {
             world.connect(null);
@@ -61,10 +60,12 @@ export function World() {
         world.connect(next);
         setMode('live');
       } catch {
+        if (gone) return;
+        engine?.dispose();
         setMode('still');
       }
     };
-    const id = window.setTimeout(load, 60);
+    const id = window.setTimeout(load);
     return () => {
       gone = true;
       window.clearTimeout(id);

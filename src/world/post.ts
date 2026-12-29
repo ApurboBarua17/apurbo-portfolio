@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { compile } from './compile';
 
 const LEVELS = 5;
 
@@ -33,6 +34,8 @@ void main(){
 
 /** Draws the scene at full quality, then adds a soft glow around everything brighter than white. */
 export class Post {
+  /** One pixel of the same kind as the scene, which nobody sees. What is drawn there once is ready when it is needed. */
+  readonly pixel: THREE.WebGLRenderTarget;
   private scene: THREE.WebGLRenderTarget;
   private chain: THREE.WebGLRenderTarget[] = [];
   private quad = new THREE.Mesh(new THREE.BufferGeometry());
@@ -52,12 +55,21 @@ export class Post {
     const type = deep ? THREE.HalfFloatType : THREE.UnsignedByteType;
     const steps = Array.from((gl.getInternalformatParameter(gl.RENDERBUFFER, deep ? gl.RGBA16F : gl.RGBA8, gl.SAMPLES) as Int32Array | null) ?? []);
     this.scene = new THREE.WebGLRenderTarget(1, 1, { type, samples: Math.min(4, Math.max(0, ...steps)) });
+    this.pixel = this.scene.clone();
     for (let i = 0; i < LEVELS; i++) this.chain.push(new THREE.WebGLRenderTarget(1, 1, { type, depthBuffer: false }));
   }
 
   size(width: number, height: number) {
     this.scene.setSize(width, height);
     this.chain.forEach((t, i) => t.setSize(Math.max(1, width >> (i + 1)), Math.max(1, height >> (i + 1))));
+  }
+
+  /** Compiles the programs of all passes in the background. Each one answers whether it works. */
+  compile() {
+    return [this.shrink, this.grow, this.final].map((material) => {
+      this.quad.material = material;
+      return compile(this.renderer, this.quad, this.eye, material === this.final ? null : this.pixel);
+    });
   }
 
   render(scene: THREE.Scene, camera: THREE.Camera) {
@@ -75,7 +87,7 @@ export class Post {
   }
 
   dispose() {
-    [this.scene, ...this.chain].forEach((t) => t.dispose());
+    [this.scene, this.pixel, ...this.chain].forEach((t) => t.dispose());
     [this.shrink, this.grow, this.final].forEach((m) => m.dispose());
     this.quad.geometry.dispose();
   }

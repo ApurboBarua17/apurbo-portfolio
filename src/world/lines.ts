@@ -113,13 +113,30 @@ export class Lines {
 
   set(lines: Line[]) {
     const g = this.mesh.geometry;
-    const put = (name: string, values: number[], size = 3) => g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(values), size));
-    put('iA', lines.flatMap((l) => l.a));
-    put('iB', lines.flatMap((l) => l.b));
-    put('iLine', lines.flatMap((l) => [l.light, l.width ?? 1, l.at ?? 0, l.long ?? 0]), 4);
-    put('iMore', lines.flatMap((l, i) => [l.flow ?? 0, l.group ?? -1, (i * 0.618) % 1]), 3);
-    g.instanceCount = lines.length;
-    this.mesh.visible = lines.length > 0;
+    const n = lines.length;
+    const from = new Float32Array(n * 3);
+    const to = new Float32Array(n * 3);
+    const look = new Float32Array(n * 4);
+    const more = new Float32Array(n * 3);
+    for (let i = 0, j = 0, k = 0; i < n; i++, j += 3, k += 4) {
+      const l = lines[i];
+      from.set(l.a, j);
+      to.set(l.b, j);
+      look[k] = l.light;
+      look[k + 1] = l.width ?? 1;
+      look[k + 2] = l.at ?? 0;
+      look[k + 3] = l.long ?? 0;
+      more[j] = l.flow ?? 0;
+      more[j + 1] = l.group ?? -1;
+      more[j + 2] = (i * 0.618) % 1;
+    }
+    const put = (name: string, values: Float32Array, per: number) => g.setAttribute(name, new THREE.InstancedBufferAttribute(values, per));
+    put('iA', from, 3);
+    put('iB', to, 3);
+    put('iLine', look, 4);
+    put('iMore', more, 3);
+    g.instanceCount = n;
+    this.mesh.visible = n > 0;
   }
 
   set power(value: number) {

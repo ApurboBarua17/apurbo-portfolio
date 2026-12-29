@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 
@@ -14,9 +14,24 @@ function htmlBaseUrlPlugin() {
   };
 }
 
+// The code of the 3D city is only needed once the page is up, but it should be there by then. So the browser is told
+// about it in the HTML and downloads it behind the page's own files.
+function earlyCityPlugin(): Plugin {
+  return {
+    name: 'early-city',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, { bundle }) {
+        const city = Object.values(bundle ?? {}).find((file) => file.type === 'chunk' && file.name === 'engine');
+        return city && [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, fetchpriority: 'low', href: base + city.fileName }, injectTo: 'head' }];
+      },
+    },
+  };
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), htmlBaseUrlPlugin()],
+  plugins: [react(), htmlBaseUrlPlugin(), earlyCityPlugin()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

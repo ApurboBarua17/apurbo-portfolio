@@ -19,6 +19,10 @@ const vec3 FLASH = vec3(.40, .14, 1.);
 /** Distant towers sink into the dark, not into the glow, so they stand out as silhouettes. */
 const float HAZE = .28;
 
+/** Both pictures begin with their top row. */
+vec3 storm(vec2 uv, float blur) { return texture2D(uSky, vec2(uv.x, 1. - uv.y), blur).rgb; }
+float flare(vec2 uv, float blur) { return dot(texture2D(uSkyLight, vec2(uv.x, 1. - uv.y), blur).rgb, uBolt); }
+
 vec2 skyUv(vec3 r) {
   float y = uSkyFit.w;
   r = vec3(cos(y) * r.x - sin(y) * r.z, r.y, cos(y) * r.z + sin(y) * r.x);
@@ -31,14 +35,12 @@ vec3 skyAt(vec2 uv, float blur) {
   vec2 flow = (uv - VANISH) * vec2(.03, .045);
   float a = fract(uTime * .03), b = fract(a + .5), m = abs(2. * a - 1.);
   vec2 p = uv - flow * a, q = uv - flow * b;
-  vec3 c = mix(texture2D(uSky, p, blur).rgb, texture2D(uSky, q, blur).rgb, m);
-  vec3 l = mix(texture2D(uSkyLight, p, blur).rgb, texture2D(uSkyLight, q, blur).rgb, m);
-  return c + FLASH * dot(l, uBolt);
+  return mix(storm(p, blur), storm(q, blur), m) + FLASH * mix(flare(p, blur), flare(q, blur), m);
 }
 
 /** The same storm out of focus, for haze and reflections. */
 vec3 skySoft(vec2 uv) {
-  return texture2D(uSky, uv, 5.).rgb + FLASH * dot(texture2D(uSkyLight, uv, 3.).rgb, uBolt);
+  return storm(uv, 5.) + FLASH * flare(uv, 3.);
 }
 `;
 

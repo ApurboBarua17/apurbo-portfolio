@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Painting } from './paintings';
 import { SKY } from './shaders';
 import type { WorldUniforms } from './uniforms';
 
@@ -39,11 +40,15 @@ export function createSky(uniforms: WorldUniforms) {
   return mesh;
 }
 
-export function loadSky(url: string, colour: boolean, renderer: THREE.WebGLRenderer) {
-  return new THREE.TextureLoader().loadAsync(url).then((texture) => {
-    texture.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
-    texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-    return texture;
-  });
+/** Hands a painting to the graphics card for the shaders to read. */
+export function hang(painting: Painting, renderer: THREE.WebGLRenderer) {
+  const texture = new THREE.Texture(painting);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
+  texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  // Bitmaps cannot be turned over on the way, so the shaders read them from the top.
+  texture.flipY = false;
+  texture.needsUpdate = true;
+  renderer.initTexture(texture);
+  return texture;
 }

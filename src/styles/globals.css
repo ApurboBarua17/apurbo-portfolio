@@ -365,7 +365,7 @@
   }
   .world canvas {
     @apply relative h-full w-full opacity-0;
-    transition: opacity 0.9s;
+    transition: opacity 0.4s;
   }
   .world canvas.is-ready {
     opacity: 1;

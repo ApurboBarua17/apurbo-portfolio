@@ -13,6 +13,8 @@ const SOFT = 0.8;
 export class Pace {
   /** Share of the full resolution to draw at. */
   scale = 1;
+  /** True while the machine keeps up, so there is time for other work. Also true when nothing more can be done about it. */
+  easy = false;
   private gaps: number[] = [];
   private total = -WARM_UP;
   private slow = 0;
@@ -42,7 +44,8 @@ export class Pace {
     this.gaps = [];
     this.total = 0;
 
-    if (mean < SMOOTH) {
+    this.easy = mean < SMOOTH;
+    if (this.easy) {
       this.before = null;
       this.slow = 0;
       return 'keep';
@@ -58,7 +61,7 @@ export class Pace {
       this.scale = next;
       return 'resize';
     }
-    this.settled = true;
+    this.settled = this.easy = true;
     if (mean > TOO_SLOW) return 'stop';
     if (!useless) return 'keep';
     // Fewer pixels changed nothing, so something else sets the pace.

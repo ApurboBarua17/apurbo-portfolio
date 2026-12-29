@@ -66,10 +66,12 @@ export class Place {
   open = false;
   private uniforms: WorldUniforms;
   private material: THREE.ShaderMaterial;
-  private landmarks: { building: Building; extra: number }[];
-  private around: Building[];
-  private crews: Crew[];
+  private landmarks: { building: Building; extra: number }[] = [];
+  private around: Building[] = [];
+  private crews: Crew[] = [];
   private crane: Crane | null = null;
+  /** What is still missing: one step for each building. */
+  private missing: (() => void)[];
   private level: number[] = Array(GROUPS).fill(1);
 
   constructor(readonly page: WorldPage, uniforms: WorldUniforms) {
@@ -82,18 +84,34 @@ export class Place {
       building.order = order;
       return building;
     };
-    this.landmarks = landmarks.map((structure) => ({ building: stand(structure, 1, 0), extra: 0 }));
-    this.around = around.map((plan) => stand(raise(plan), 0.5, 2 - plan.at[1] / 26));
-    this.crews = crews.map((plan, i) => ({ plan, building: stand(raise(plan), 0.8, 1), round: i, since: 0, down: false }));
-    if (crane) {
-      this.crane = new Crane(-7.2, crane.floors + 5, this.uniforms, this.material);
-      this.crane.group.position.set(crane.at[0], 0, crane.at[1]);
-      this.group.add(this.crane.group);
-    }
+    this.missing = [
+      ...landmarks.map((structure) => () => void this.landmarks.push({ building: stand(structure, 1, 0), extra: 0 })),
+      ...around.map((plan) => () => void this.around.push(stand(raise(plan), 0.5, 2 - plan.at[1] / 26))),
+      ...crews.map((plan, i) => () => void this.crews.push({ plan, building: stand(raise(plan), 0.8, 1), round: i, since: 0, down: false })),
+    ];
+    if (crane)
+      this.missing.push(() => {
+        this.crane = new Crane(-7.2, crane.floors + 5, this.uniforms, this.material);
+        this.crane.group.position.set(crane.at[0], 0, crane.at[1]);
+        this.group.add(this.crane.group);
+      });
+  }
+
+  /** True once every building is there. */
+  get complete() {
+    return !this.missing.length;
+  }
+
+  /** Makes the next building and returns its parts. */
+  grow() {
+    const before = this.group.children.length;
+    this.missing.shift()?.();
+    return this.group.children.slice(before);
   }
 
   /** Puts everything where it is when the page opens. `standing` skips the construction. */
   begin(time: number, standing: boolean) {
+    while (!this.complete) this.grow();
     this.open = true;
     this.landmarks.forEach((l) => l.building.show(standing ? l.building.done : 0));
     this.around.forEach((b) => b.show(standing ? b.done : b.done * 0.4));

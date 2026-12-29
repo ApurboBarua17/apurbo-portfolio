@@ -92,7 +92,7 @@ export class Skyline {
 
           vec2 at = skyUv(view);
           c = mix(c, skySoft(at) * HAZE, 1. - exp(-max(away - uFar.x, 0.) / uFar.y));
-          float wisp = texture2D(uSky, vec2(dot(vWorld.xz, vec2(.013, .009)) + uTime * .002, vWorld.y * .024 + .2), 2.5).b * 9.;
+          float wisp = storm(vec2(dot(vWorld.xz, vec2(.013, .009)) + uTime * .002, vWorld.y * .024 + .2), 2.5).b * 9.;
           c = mix(c, skyAt(at, 0.), 1. - smoothstep(-10., 12., vWorld.y - wisp));
           gl_FragColor = vec4(c, 1.);
         }`,

@@ -119,7 +119,7 @@ void main() {
   // The haze takes what is far, and the smoke takes the feet of the towers.
   vec2 at = skyUv(view);
   c = mix(c, skySoft(at) * HAZE, 1. - exp(-max(away - uFar.x, 0.) / uFar.y));
-  float wisp = texture2D(uSky, vec2(dot(vWorld.xz, vec2(.013, .009)) + uTime * .002, vWorld.y * .024 + .2), 2.5).b * 9.;
+  float wisp = storm(vec2(dot(vWorld.xz, vec2(.013, .009)) + uTime * .002, vWorld.y * .024 + .2), 2.5).b * 9.;
   c = mix(c, skyAt(at, 0.), 1. - smoothstep(-8., 6., vWorld.y - wisp));
   gl_FragColor = vec4(c, 1.);
 }`;
@@ -136,21 +136,34 @@ export class BrickSet {
   /** Bricks land as this passes their time. It can run backwards. */
   clock = 0;
 
-  constructor(public bricks: Brick[], land: number[], material: THREE.ShaderMaterial, glow = 1) {
+  constructor(bricks: Brick[], land: number[], material: THREE.ShaderMaterial, glow = 1) {
     const n = bricks.length;
     const geometry = new THREE.InstancedBufferGeometry();
     geometry.index = box.index;
     geometry.setAttribute('position', box.attributes.position);
     geometry.setAttribute('normal', box.attributes.normal);
-    const set = (name: string, size: number, values: (b: Brick, i: number) => number[]) => {
-      const array = new Float32Array(n * size);
-      bricks.forEach((b, i) => array.set(values(b, i), i * size));
-      geometry.setAttribute(name, new THREE.InstancedBufferAttribute(array, size));
-    };
-    set('iAt', 3, (b) => [b.x + b.w / 2, (b.y + b.h / 2) * PLATE, b.z + b.d / 2]);
-    set('iSize', 3, (b) => [b.w, b.h * PLATE, b.d]);
-    set('iMeta', 4, (b) => [b.group, b.kind, (Math.abs(Math.sin(b.z * 12.9898 + b.x * 78.233 + b.y * 37.719) * 43758.5453) % 1) * 100, b.plain ? 1 : 0]);
-    set('iTime', 1, (_, i) => [land[i]]);
+    const at = new Float32Array(n * 3);
+    const size = new Float32Array(n * 3);
+    const meta = new Float32Array(n * 4);
+    // Plain loops, because there are thousands of bricks and a visitor is waiting.
+    for (let i = 0, j = 0, k = 0; i < n; i++, j += 3, k += 4) {
+      const b = bricks[i];
+      at[j] = b.x + b.w / 2;
+      at[j + 1] = (b.y + b.h / 2) * PLATE;
+      at[j + 2] = b.z + b.d / 2;
+      size[j] = b.w;
+      size[j + 1] = b.h * PLATE;
+      size[j + 2] = b.d;
+      meta[k] = b.group;
+      meta[k + 1] = b.kind;
+      meta[k + 2] = (Math.abs(Math.sin(b.z * 12.9898 + b.x * 78.233 + b.y * 37.719) * 43758.5453) % 1) * 100;
+      meta[k + 3] = b.plain ? 1 : 0;
+    }
+    const set = (name: string, values: Float32Array, per: number) => geometry.setAttribute(name, new THREE.InstancedBufferAttribute(values, per));
+    set('iAt', at, 3);
+    set('iSize', size, 3);
+    set('iMeta', meta, 4);
+    set('iTime', new Float32Array(land), 1);
     geometry.instanceCount = n;
     this.mesh = new THREE.Mesh(geometry, material);
     this.mesh.frustumCulled = false;

@@ -45,7 +45,7 @@ export function createGrid(uniforms: WorldUniforms, block: number, level: number
         vec3 ray = vWorld - cameraPosition;
         float away = length(ray);
         float far = exp(-max(away - 60., 0.) / 120.);
-        float smoke = texture2D(uSky, vWorld.xz * .0031 + vec2(uTime * .0016, .5), 3.).b;
+        float smoke = storm(vWorld.xz * .0031 + vec2(uTime * .0016, .5), 3.).b;
         float veil = 1. - .65 * smoothstep(.02, .30, smoke);
         float drawn = 1. - smoothstep(uDrawn * 420. - 40., uDrawn * 420., length(vWorld.xz));
         vec3 c = mix(VOLT, HOT, clamp(light * .45, 0., .75)) * light * .85 + HALO * glow * .55;

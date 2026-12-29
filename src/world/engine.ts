@@ -1,13 +1,17 @@
 import * as THREE from 'three';
+import { BrickSet, createBrickMaterial } from './bricks';
 import { rnd } from './city';
+import { compile } from './compile';
 import { Skyline, type Block } from './facade';
 import { createGrid } from './grid';
 import { Lightning } from './lightning';
+import { Lines } from './lines';
 import { Pace } from './pace';
+import type { Painting } from './paintings';
 import { Place } from './place';
 import { LOT, ORDER, type Shot, type WorldPage } from './places';
 import { Post } from './post';
-import { createSky, loadSky } from './sky';
+import { createSky, hang } from './sky';
 import { createUniforms, type WorldUniforms } from './uniforms';
 
 /** How far apart two places are while the camera flies from one to the next. */
@@ -23,11 +27,13 @@ const HORIZON = LOT * 46;
 /** The direction the sky was painted in, and how much of a turn it follows. */
 const SKY_YAW = 0.192;
 const SKY_FOLLOWS = 0.78;
+/** Seconds after the start when the city behind the other pages is prepared, and milliseconds a frame may spend on it. */
+const SETTLED = 4;
+const SPARE = 2;
 
 export interface EngineOptions {
-  base: string;
-  /** File name of the sky painting. */
-  sky: string;
+  /** The storm, and the light in it. */
+  paintings: Promise<Painting[]>;
   /** For visitors who asked for less motion: a finished city that stands still. */
   calm: boolean;
   /** Called when the machine cannot keep up at any size, or stops drawing altogether. */
@@ -68,8 +74,13 @@ export class Engine {
   private scene = new THREE.Scene();
   private uniforms: WorldUniforms = createUniforms();
   private lightning = new Lightning(this.uniforms);
+  private sky = createSky(this.uniforms);
   private skyline = new Skyline(horizon(), this.uniforms, HORIZON);
   private grid = createGrid(this.uniforms, LOT / 2, -1.6);
+  /** When the skyline and the streets joined in. */
+  private joined = Infinity;
+  /** Nothing to see: they hold the programs that all buildings share. */
+  private samples = [new BrickSet([], [], createBrickMaterial(this.uniforms)).mesh, new Lines([], this.uniforms).mesh] as THREE.Mesh<THREE.BufferGeometry, THREE.Material>[];
   private places = new Map<WorldPage, Place>();
   private here: Place | null = null;
   /** The item the page asked for, and the one that is lit. */
@@ -85,6 +96,8 @@ export class Engine {
   private frame = 0;
   private last = 0;
   private ready = false;
+  /** True once the city behind every page is there. */
+  private prepared = false;
   private gone = false;
   private pace = new Pace();
   private paused = false;
@@ -94,12 +107,16 @@ export class Engine {
   /** Pixels per CSS pixel at full resolution. */
   private full = 1;
 
-  constructor(private canvas: HTMLCanvasElement, private options: EngineOptions) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' });
+  constructor(private canvas: HTMLCanvasElement, context: WebGL2RenderingContext, private options: EngineOptions) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, context });
+    // Asking for errors would hold up the page. The start checks whether all programs work.
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV;
     this.renderer.toneMapping = THREE.NoToneMapping;
+    // The renderer remembers this answer. Asked for later, it would have to wait until all programs are compiled.
+    this.renderer.capabilities.getMaxAnisotropy();
     this.post = new Post(this.renderer);
     KEYS.forEach((key) => (this.speed[key] = 0));
-    this.scene.add(createSky(this.uniforms), this.lightning.bolt.mesh, this.skyline.mesh, this.grid);
+    this.scene.add(this.sky, this.lightning.bolt.mesh, this.skyline.mesh, this.grid);
     this.skyline.mesh.renderOrder = 9;
     this.resize();
     window.addEventListener('resize', this.resize);
@@ -107,20 +124,38 @@ export class Engine {
     canvas.addEventListener('webglcontextlost', this.lost);
   }
 
-  /** Loads the pictures, prepares the shaders, then starts the loop. */
+  /** Gets everything for the first picture ready side by side, then starts the loop. */
   async start(page: WorldPage, focus: number | null) {
-    const { base } = this.options;
-    const [sky, light] = await Promise.all([this.options.sky, 'light'].map((name) => loadSky(`${base}world/${name}.webp`, true, this.renderer)));
-    if (this.gone) return;
+    const programs = this.compile();
+    const textures = this.options.paintings.then((paintings) => paintings.map((painting) => hang(painting, this.renderer)));
+    // The towers are made while the graphics card is busy with its programs.
+    const place = this.place(page);
+    while (!place.complete) place.grow();
+    const [fine, [sky, light]] = await Promise.all([programs, textures]);
+    if (this.gone || !fine) throw new Error('The city cannot be drawn here.');
     this.uniforms.uSky.value = sky;
     this.uniforms.uSkyLight.value = light;
     this.ready = true;
     this.setPage(page);
     this.setFocus(focus);
-    await this.renderer.compileAsync(this.scene, this.camera);
-    if (!this.options.calm) await this.prepare();
-    if (this.gone) return;
     this.pause(this.paused);
+  }
+
+  /**
+   * Hands over all programs at once, those for the first picture first. Answers whether that picture can be drawn.
+   * The skyline and the streets grow from nothing anyway, so they may join in a little later.
+   */
+  private async compile() {
+    const works = (mesh: THREE.Mesh) => compile(this.renderer, mesh, this.camera, this.post.pixel);
+    const first = [...[this.sky, ...this.samples].map(works), ...this.post.compile()];
+    const far = [this.skyline.mesh, this.grid].map(async (mesh) => {
+      mesh.visible = false;
+      mesh.visible = await works(mesh);
+    });
+    const rest = Promise.all(far).then(() => (this.joined = this.time));
+    void works(this.lightning.bolt.mesh);
+    if (this.options.calm) await rest;
+    return (await Promise.all(first)).every(Boolean);
   }
 
   /** The part of the city behind a page. */
@@ -135,21 +170,19 @@ export class Engine {
     return place;
   }
 
-  /** Builds the parts behind the other pages and hands them to the graphics card, one at a time, so that flying there costs no frames later. */
-  private async prepare() {
-    const tiny = new THREE.WebGLRenderTarget(1, 1);
-    for (const page of ORDER) {
-      if (this.places.has(page)) continue;
-      await new Promise((done) => setTimeout(done));
-      if (this.gone) break;
-      const { group } = this.place(page);
-      group.visible = true;
-      this.renderer.setRenderTarget(tiny);
-      this.renderer.render(group, this.camera);
-      this.renderer.setRenderTarget(null);
-      group.visible = false;
-    }
-    tiny.dispose();
+  /** Builds some of the towers behind the other pages and hands them to the graphics card, so that flying there costs no frames later. */
+  private prepare() {
+    const end = performance.now() + SPARE;
+    this.renderer.setRenderTarget(this.post.pixel);
+    do {
+      const page = ORDER.find((p) => !this.places.get(p)?.complete);
+      if (!page) {
+        this.prepared = true;
+        break;
+      }
+      this.place(page).grow().forEach((part) => this.renderer.render(part, this.camera));
+    } while (performance.now() < end);
+    this.renderer.setRenderTarget(null);
   }
 
   pause(on: boolean) {
@@ -338,9 +371,9 @@ export class Engine {
     }
     this.grid.position.x = view.x;
     this.grid.position.z = view.z;
-    const intro = options.calm ? 1 : THREE.MathUtils.smoothstep(time, 0.1, 2.6);
-    this.grid.material.uniforms.uDrawn.value = intro;
-    this.skyline.rise = options.calm ? 1 : THREE.MathUtils.clamp((time - 0.2) / 3.4, 0, 1);
+    const since = Math.max(0, time - this.joined);
+    this.grid.material.uniforms.uDrawn.value = options.calm ? 1 : THREE.MathUtils.smoothstep(since, 0.1, 2.6);
+    this.skyline.rise = options.calm ? 1 : THREE.MathUtils.clamp((since - 0.2) / 3.4, 0, 1);
     this.skyline.centre(view.x, here.group.position.x, view.valley);
 
     const strength = options.calm ? 0 : Math.exp(-Math.max(0, time - this.touched - 1.2) * 1.4);
@@ -390,6 +423,7 @@ export class Engine {
     this.time += dt;
     this.step(dt);
     this.draw();
+    if (!this.prepared && this.time > SETTLED && this.pace.easy) this.prepare();
   };
 
   dispose() {
@@ -399,6 +433,10 @@ export class Engine {
     window.removeEventListener('pointermove', this.point);
     this.canvas.removeEventListener('webglcontextlost', this.lost);
     this.places.forEach((place) => place.dispose());
+    this.samples.forEach(({ geometry, material }) => {
+      geometry.dispose();
+      material.dispose();
+    });
     this.skyline.dispose();
     this.lightning.bolt.dispose();
     this.post.dispose();
