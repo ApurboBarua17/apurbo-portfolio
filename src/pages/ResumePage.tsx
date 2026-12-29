@@ -17,7 +17,7 @@ interface ResumeEntry {
 interface ResumeVersion {
 	subtitle: string;
 	experience: { heading: string; entries: ResumeEntry[] }[];
-	projects: { title: string; link: string; href?: string; bullets: string[] }[];
+	projects: { title: string; link?: string; href?: string; bullets: string[] }[];
 	skills: { category: string; items: string[] }[];
 }
 
@@ -164,8 +164,6 @@ const resumeConfig: Record<ResumeMode, ResumeVersion> = {
 		projects: [
 			{
 				title: 'Coupon Campaign Analysis',
-				// No href: the repository is private, so a link would 404.
-				link: 'github.com/ApurboBarua17/coupon-campaign-roi',
 				bullets: [
 					'Built a 30-campaign PostgreSQL scorecard from 2.6M transaction lines, tracking revenue, redemption, and targeting so promotions could be compared beyond raw sales.',
 					"Used SQL and Power BI to show that $37 of Campaign 18's $38.87 weekly revenue gap existed before the promotion, leaving an observational $1.87 per targeted household per week.",
@@ -320,12 +318,10 @@ export function ResumePage() {
 							<div key={project.title}>
 								<div className="flex flex-wrap items-baseline justify-between gap-x-6">
 									<h4 className="font-semibold text-ink">{project.title}</h4>
-									{project.href ? (
+									{project.href && (
 										<a href={project.href} target="_blank" rel="noopener noreferrer" className="break-all text-glow underline decoration-volt/60 underline-offset-4 hover:decoration-glow">
 											{project.link}
 										</a>
-									) : (
-										<span className="break-all">{project.link}</span>
 									)}
 								</div>
 								<Bullets items={project.bullets} />
