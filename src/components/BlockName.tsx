@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useCalm } from '../hooks/useCalm';
+import { useReducedMotion } from 'framer-motion';
 
 const FONT: Record<string, string[]> = {
   A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
@@ -15,29 +15,28 @@ interface Cell {
   y: number;
   /** When it lands, in seconds after the name comes into view. */
   at: number;
-  lift: number;
-  speed: number;
   lit: number;
 }
 
-const lay = (lines: string[]) => {
-  const cells: Cell[] = [];
-  lines.forEach((line, l) =>
-    [...line].forEach((letter, i) =>
-      FONT[letter]?.forEach((row, y) =>
-        [...row].forEach((c, x) => {
-          if (c === '#') cells.push({ x: i * 6 + x, y: l * 9 + y, at: (6 - y) * 0.07 + i * 0.05 + Math.random() * 0.16, lift: 0, speed: 0, lit: 0 });
-        }),
-      ),
-    ),
-  );
-  return { cells, columns: Math.max(...lines.map((l) => l.length)) * 6 - 1, rows: lines.length * 9 - 2 };
-};
+const ROW = 9;
 
-/** The name in blocks. They stack up when it comes into view, and jump and light up under the pointer. */
+function lay(lines: string[]) {
+  const cells: Cell[] = [];
+  lines.forEach((line, l) => {
+    let n = 0;
+    // Bottom row first, left to right, the way a wall goes up.
+    for (let y = 6; y >= 0; y--)
+      [...line].forEach((letter, i) => [...(FONT[letter]?.[y] ?? '')].forEach((c, x) => c === '#' && cells.push({ x: i * 6 + x, y: l * ROW + y, at: 0.1 + n++ * 0.0075, lit: 0 })));
+  });
+  return { cells, columns: Math.max(...lines.map((l) => l.length)) * 6 - 1, rows: lines.length * ROW - 2 };
+}
+
+const mix = (a: number[], b: number[], t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join()})`;
+
+/** The name in bricks. It is laid row by row when it comes into view, and bricks light up under the pointer. */
 export function BlockName() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const [calm] = useCalm();
+  const calm = useReducedMotion();
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -46,6 +45,7 @@ export function BlockName() {
     let { cells, columns, rows } = lay(['APURBO BARUA']);
     let two = false;
     let cell = 0;
+    let ratio = 1;
     let start = calm ? -99 : 0;
     let last = 0;
     let frame = 0;
@@ -58,39 +58,38 @@ export function BlockName() {
       last = time;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       let busy = false;
-      const depth = cell * 0.24;
+      const h = cell * 0.92;
+      const gap = Math.max(ratio * 0.75, cell * 0.035);
+      const line = Math.max(ratio, cell * 0.045);
+      // Lower bricks first, so each one covers the stud below it.
       for (const c of cells) {
-        const t = start === 0 ? 0 : Math.min(1, Math.max(0, (time - start - c.at) / 0.42));
-        if (t < 1) busy = start !== 0;
+        const t = start === 0 ? 0 : Math.min(1, Math.max(0, (time - start - c.at) / 0.5));
+        if (t < 1 && start !== 0) busy = true;
         if (t === 0) continue;
         const x = c.x * cell;
-        const y = c.y * cell + cell * 1.4;
-        const near = pointer && !calm ? Math.max(0, 1 - Math.hypot(pointer.x - x - cell / 2, pointer.y - y - cell / 2) / (cell * 5)) : 0;
-        c.speed += ((near * cell * 1.1 - c.lift) * 190 - c.speed * 15) * dt;
-        c.lift += c.speed * dt;
-        c.lit += (near - c.lit) * Math.min(1, dt * 9);
-        if (Math.abs(c.speed) > 0.4 || c.lit > 0.01) busy = true;
-        const drop = (1 - t * t) * cell * 9;
-        const top = y - drop - c.lift;
-        const s = cell - Math.max(1, cell * 0.07);
-        const mix = (a: number[], b: number[]) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * c.lit)).join()})`;
-        ctx.globalAlpha = Math.min(1, t * 3);
-        ctx.fillStyle = mix([148, 120, 214], [255, 222, 158]);
-        ctx.beginPath();
-        ctx.moveTo(x, top);
-        ctx.lineTo(x + depth, top - depth);
-        ctx.lineTo(x + s + depth, top - depth);
-        ctx.lineTo(x + s, top);
-        ctx.fill();
-        ctx.fillStyle = mix([38, 24, 68], [150, 88, 18]);
-        ctx.beginPath();
-        ctx.moveTo(x + s, top);
-        ctx.lineTo(x + s + depth, top - depth);
-        ctx.lineTo(x + s + depth, top + s - depth);
-        ctx.lineTo(x + s, top + s);
-        ctx.fill();
-        ctx.fillStyle = mix([92, 66, 150], [255, 181, 69]);
-        ctx.fillRect(x, top, s, s);
+        const rest = c.y * h + cell * 0.3;
+        const near = pointer ? Math.max(0, 1 - Math.hypot(pointer.x - x - cell / 2, pointer.y - rest - h / 2) / (cell * 4)) : 0;
+        c.lit += (near - c.lit) * Math.min(1, dt * 10);
+        if (Math.abs(near - c.lit) > 0.01) busy = true;
+        const y = rest - (1 - t) ** 3 * cell * 2.6;
+        const w = cell - gap;
+        const tall = h - gap;
+        ctx.globalAlpha = Math.min(1, t * 2.5);
+        // Stud.
+        ctx.fillStyle = mix([196, 168, 255], [255, 196, 84], c.lit);
+        ctx.fillRect(x + w * 0.22, y - cell * 0.17, w * 0.56, cell * 0.2);
+        ctx.fillStyle = mix([255, 255, 255], [255, 240, 205], c.lit);
+        ctx.fillRect(x + w * 0.22, y - cell * 0.17, w * 0.56, line);
+        // Face, lit from above.
+        const face = ctx.createLinearGradient(0, y, 0, y + tall);
+        face.addColorStop(0, mix([250, 246, 255], [255, 222, 150], c.lit));
+        face.addColorStop(1, mix([205, 182, 255], [255, 176, 44], c.lit));
+        ctx.fillStyle = face;
+        ctx.fillRect(x, y, w, tall);
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(x, y, w, line);
+        ctx.fillStyle = mix([160, 124, 246], [214, 130, 10], c.lit);
+        ctx.fillRect(x, y + tall - line * 1.4, w, line * 1.4);
       }
       ctx.globalAlpha = 1;
       if (busy) wake();
@@ -101,20 +100,19 @@ export function BlockName() {
 
     const resize = () => {
       const width = canvas.clientWidth;
-      const ratio = Math.min(2, window.devicePixelRatio);
+      ratio = Math.min(2.5, window.devicePixelRatio);
       if (width < 640 !== two) {
         two = !two;
         ({ cells, columns, rows } = lay(two ? ['APURBO', 'BARUA'] : ['APURBO BARUA']));
       }
-      cell = (width / (columns + 0.4)) * ratio;
-      canvas.width = width * ratio;
-      canvas.height = (rows + 1.6) * cell;
+      cell = (width / columns) * ratio;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round((rows * 0.92 + 0.34) * cell);
       canvas.style.height = `${canvas.height / ratio}px`;
       wake();
     };
     const move = (e: PointerEvent) => {
       const box = canvas.getBoundingClientRect();
-      const ratio = canvas.width / box.width;
       pointer = { x: (e.clientX - box.left) * ratio, y: (e.clientY - box.top) * ratio };
       wake();
     };
@@ -128,7 +126,7 @@ export function BlockName() {
         start = performance.now() / 1000;
         wake();
       },
-      { threshold: 0.4 },
+      { threshold: 0.35 },
     );
 
     resize();

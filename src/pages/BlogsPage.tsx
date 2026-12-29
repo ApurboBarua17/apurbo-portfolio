@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import { BlockImage } from '../components/BlockImage';
 import { Ground } from '../components/Ground';
+import { Picture } from '../components/Picture';
 import { Title } from '../components/Title';
 import { journal, type JournalEntry } from '../data/journal';
 
@@ -40,8 +40,12 @@ function Lightbox({ entries, index, onMove, onClose }: { entries: JournalEntry[]
         if (e.key === 'ArrowLeft') go(-1);
       }}
     >
-      <div className="grid md:grid-cols-[1.35fr_1fr]">
-        <img key={entry.id} src={entry.image} alt={entry.title} width={entry.width} height={entry.height} className="h-[46dvh] w-full bg-night object-contain md:h-[min(78dvh,760px)]" />
+      <div className="grid md:grid-cols-[1.5fr_1fr]">
+        <div className="relative h-[46dvh] bg-deep/60 md:h-[min(82dvh,820px)]">
+          {/* The small version is already loaded, so it holds the place until the sharp one arrives. */}
+          <img src={entry.image} alt="" className="absolute inset-0 h-full w-full object-contain" />
+          <img key={entry.id} src={entry.image.replace('journal/', 'journal/large/')} alt={entry.title} className="relative h-full w-full object-contain" />
+        </div>
         <div className="flex flex-col p-6 md:p-8">
           <div className="flex items-center justify-between gap-2">
             <div className="flex gap-2">
@@ -56,7 +60,7 @@ function Lightbox({ entries, index, onMove, onClose }: { entries: JournalEntry[]
               <X size={18} aria-hidden="true" />
             </button>
           </div>
-          <h2 className="mt-6 font-display text-2xl font-medium leading-tight tracking-tight md:text-3xl">{entry.title}</h2>
+          <h2 className="mt-6 font-display text-2xl font-semibold leading-tight tracking-tight md:text-3xl">{entry.title}</h2>
           <p className="mt-2 text-dim">{day(entry.date)}</p>
           <p className="mt-5 leading-relaxed">{entry.excerpt}</p>
           <p className="mt-5 text-[0.9375rem] text-dim">{entry.tags.join(', ')}</p>
@@ -73,9 +77,11 @@ export function BlogsPage() {
 
   return (
     <>
-      <section className="wrap flex min-h-svh flex-col pb-[46svh] pt-28 lg:justify-center lg:pb-32">
-        <Title>Journal</Title>
-        <p className="lead mt-6 max-w-md">Photos and short notes from trips, campus life and milestones.</p>
+      <section className="wrap flex min-h-svh flex-col pb-[46svh] pt-32 lg:justify-center lg:pb-24">
+        <div className="veil">
+          <Title>Journal</Title>
+          <p className="lead mt-6 max-w-md">Photos and short notes from trips, campus life and milestones.</p>
+        </div>
       </section>
 
       <Ground className="pb-24 pt-14 md:pb-32">
@@ -85,7 +91,7 @@ export function BlogsPage() {
               {t}
             </button>
           ))}
-          <p className="ml-auto text-dim" role="status">
+          <p className="ml-auto" role="status">
             {shown.length} of {journal.length} photos
           </p>
         </div>
@@ -100,17 +106,7 @@ export function BlogsPage() {
                 style={{ flex: `${ratio} 1 calc(${ratio} * clamp(190px, 24vw, 310px))`, maxWidth: `calc(${ratio} * 460px)` }}
                 onClick={() => setOpen(i)}
               >
-                <BlockImage
-                  src={entry.image}
-                  alt=""
-                  loading="lazy"
-                  width={entry.width}
-                  height={entry.height}
-                  columns={6}
-                  rows={6}
-                  frame="w-full"
-                  className="block h-auto w-full"
-                />
+                <Picture src={entry.image} alt="" loading="lazy" width={entry.width} height={entry.height} frame="w-full" className="!h-auto" />
                 <span className="photo-label">{entry.title}</span>
               </button>
             );

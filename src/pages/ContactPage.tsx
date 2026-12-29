@@ -72,12 +72,14 @@ export function ContactPage() {
   };
 
   return (
-    <section className="wrap min-h-svh pb-[62svh] pt-28 lg:pb-36 lg:pt-32">
-      <Title className="title-long">Let's Connect</Title>
-      <p className="lead mt-6 max-w-xl">
-        I'm looking for software, AI/ML, data, business intelligence and business analyst roles. If you're hiring, I'd like to hear
-        from you.
-      </p>
+    <section className="wrap min-h-svh pb-[66svh] pt-32 lg:pb-40 lg:pt-36">
+      <div className="veil">
+        <Title className="title-long">Let's Connect</Title>
+        <p className="lead mt-6 max-w-xl">
+          I'm looking for software, AI/ML, data, business intelligence and business analyst roles. If you're hiring, I'd like to hear
+          from you.
+        </p>
+      </div>
 
       <div className="mt-10 lg:max-w-[600px]" data-solid>
         <div className="panel">
@@ -85,7 +87,7 @@ export function ContactPage() {
             <div role="status" className="py-10">
               <h2 className="subheading">Message Sent!</h2>
               <p className="mt-2 text-dim">Thank you for reaching out. I'll get back to you soon.</p>
-              <button type="button" className="button-dark mt-6" onClick={() => setIsSubmitted(false)}>
+              <button type="button" className="button-quiet mt-6" onClick={() => setIsSubmitted(false)}>
                 Send another message
               </button>
             </div>
@@ -93,23 +95,23 @@ export function ContactPage() {
             <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
               <p className="text-dim sm:col-span-2">Fill out the form below and I'll get back to you within 24 hours.</p>
               <label className="grid gap-1.5" htmlFor="name">
-                <span className="font-medium">Name</span>
+                <span className="font-semibold">Name</span>
                 <input id="name" name="name" type="text" autoComplete="name" required className="field" value={formData.name} onChange={handleInputChange} />
               </label>
               <label className="grid gap-1.5" htmlFor="email">
-                <span className="font-medium">Email</span>
+                <span className="font-semibold">Email</span>
                 <input id="email" name="email" type="email" autoComplete="email" required className="field" value={formData.email} onChange={handleInputChange} />
               </label>
               <label className="grid gap-1.5 sm:col-span-2" htmlFor="subject">
-                <span className="font-medium">Subject</span>
+                <span className="font-semibold">Subject</span>
                 <input id="subject" name="subject" type="text" required className="field" value={formData.subject} onChange={handleInputChange} />
               </label>
               <label className="grid gap-1.5 sm:col-span-2" htmlFor="message">
-                <span className="font-medium">Message</span>
+                <span className="font-semibold">Message</span>
                 <textarea id="message" name="message" required rows={5} className="field resize-y" value={formData.message} onChange={handleInputChange} />
               </label>
               {error && (
-                <p role="alert" className="text-[#ff9aa5] sm:col-span-2">
+                <p role="alert" className="font-medium text-[#ffd0d6] sm:col-span-2">
                   {error}
                 </p>
               )}
@@ -133,7 +135,7 @@ export function ContactPage() {
           ))}
           <div className="grid gap-x-4 sm:grid-cols-[110px_1fr]">
             <dt className="text-dim">Location</dt>
-            <dd>Tucson, Arizona</dd>
+            <dd className="font-semibold">Tucson, Arizona</dd>
           </div>
         </dl>
       </div>

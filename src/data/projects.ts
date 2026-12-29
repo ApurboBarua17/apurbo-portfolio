@@ -289,7 +289,7 @@ export const projects: Project[] = [
   {
     id: 12,
     title: 'Personal Portfolio Website',
-    description: 'This site. The block world and the storm behind it are drawn live in the browser with Three.js.',
+    description: 'This site. The brick city and the storm behind it are drawn live in the browser with Three.js.',
     tech: ['React', 'TypeScript', 'Three.js', 'Tailwind CSS', 'Framer Motion', 'Vite'],
     category: 'Web Development',
     githubUrl: 'https://github.com/ApurboBarua17/apurbo-portfolio',

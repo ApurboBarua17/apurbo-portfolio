@@ -1,12 +1,10 @@
-import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react';
-import { BlockImage } from '../components/BlockImage';
 import { Ground } from '../components/Ground';
-import { ProjectLinks } from '../components/ProjectLinks';
+import { Picture } from '../components/Picture';
+import { ProjectCard } from '../components/ProjectCard';
 import { availability, certificates } from '../data/profile';
 import { featuredProjects } from '../data/projects';
-import { useCalm } from '../hooks/useCalm';
 import { assetPath } from '../utils/assetPath';
 
 const current = [
@@ -30,43 +28,15 @@ const current = [
   },
 ];
 
-/** The name. Letters drop in, then stretch wider near the pointer. */
+/** The name. The letters rise into place once. */
 function Name() {
-  const ref = useRef<HTMLHeadingElement>(null);
-  const [calm] = useCalm();
-
-  useEffect(() => {
-    if (calm || !window.matchMedia('(hover: hover)').matches) return;
-    const letters = [...ref.current!.querySelectorAll<HTMLElement>('.letter')];
-    let frame = 0;
-    const move = (e: PointerEvent) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        if (window.scrollY > window.innerHeight) return;
-        const boxes = letters.map((l) => l.getBoundingClientRect());
-        letters.forEach((l, i) => {
-          const d = Math.hypot(e.clientX - boxes[i].left - boxes[i].width / 2, (e.clientY - boxes[i].top - boxes[i].height / 2) * 1.2);
-          const near = Math.max(0, 1 - d / 260);
-          l.style.fontStretch = `${Math.round(112 + near * near * 38)}%`;
-          l.style.fontWeight = `${Math.round(500 + near * near * 200)}`;
-        });
-      });
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove', move);
-      letters.forEach((l) => l.removeAttribute('style'));
-    };
-  }, [calm]);
-
   let n = 0;
   return (
-    <h1 ref={ref} className={`title hero-name ${calm ? '' : 'title-drop'}`} aria-label="Apurbo Barua">
+    <h1 className="title hero-name" aria-label="Apurbo Barua">
       {['Apurbo', 'Barua'].map((word) => (
         <span key={word} aria-hidden="true" className="block whitespace-nowrap">
           {[...word].map((letter, i) => (
-            <span key={i} className="letter" style={{ animationDelay: `${150 + n++ * 55}ms` }}>
+            <span key={i} className="letter" style={{ animationDelay: `${80 + n++ * 34}ms` }}>
               {letter}
             </span>
           ))}
@@ -79,48 +49,48 @@ function Name() {
 export function HomePage() {
   return (
     <>
-      <section className="hero wrap flex min-h-svh flex-col pb-[42svh] pt-24 lg:justify-center lg:pb-32">
-        <Name />
-        <p className="mt-6 max-w-xl font-display text-xl font-medium leading-snug md:text-2xl">Software Engineer and Graduate Researcher</p>
-        <p className="mt-3 max-w-[30rem] leading-relaxed md:text-lg">
-          I build web applications and data pipelines, and I research Valley Fever using clinical notes. I have a computer science
-          degree and am now studying business intelligence and analytics.
-        </p>
-        <p className="mt-5 flex items-baseline gap-3 font-medium">
-          <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 bg-volt" />
-          <span>
-            {availability.headline}. {availability.detail}
-          </span>
-        </p>
-        <div className="mt-7 flex flex-wrap gap-4">
-          <Link to="/portfolio" className="button">
-            View My Work
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-          <Link to="/contact" className="button-dark">
-            <Mail size={18} aria-hidden="true" />
-            Get In Touch
-          </Link>
+      <section className="hero wrap flex min-h-svh flex-col pb-[50svh] pt-24 lg:justify-center lg:pb-24 lg:pt-32">
+        <div className="veil [--fade:7rem] [--tail:1.5rem]">
+          <Name />
+          <p className="mt-5 max-w-xl font-display text-xl font-semibold leading-snug md:text-2xl lg:mt-7 lg:max-w-[24rem] xl:max-w-xl">Software Engineer and Graduate Researcher</p>
+          <p className="mt-3 max-w-[31rem] text-base leading-normal md:text-lg md:leading-relaxed">
+            I build web applications and data pipelines, and I research Valley Fever using clinical notes. I have a computer science
+            degree and am now studying business intelligence and analytics.
+          </p>
+          <p className="mt-4 flex items-baseline gap-3 font-semibold leading-normal lg:mt-5">
+            <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-volt shadow-[0_0_14px_2px_rgb(255_203_102_/_0.8)]" />
+            <span>
+              {availability.headline}.<span className="block">{availability.detail}</span>
+            </span>
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3 sm:gap-4 lg:mt-7">
+            <Link to="/portfolio" className="button max-sm:flex-1 max-sm:gap-2 max-sm:px-2 max-sm:text-[0.9688rem]">
+              View My Work
+              <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <Link to="/contact" className="button-quiet max-sm:flex-1 max-sm:gap-2 max-sm:px-2 max-sm:text-[0.9688rem]">
+              <Mail size={18} aria-hidden="true" />
+              Get In Touch
+            </Link>
+          </div>
         </div>
       </section>
 
       <Ground className="pb-24 pt-16 md:pb-32 md:pt-24">
-        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,340px)_1fr] md:gap-16">
-          <BlockImage
+        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,400px)_1fr] md:gap-16">
+          <Picture
             src={assetPath('apurbo.webp')}
             alt="Apurbo Barua"
-            columns={8}
-            rows={8}
-            width={480}
-            height={480}
-            frame="aspect-square w-full max-w-[340px] rounded-2xl"
-            className="h-full w-full object-cover"
+            width={1060}
+            height={1325}
+            frame="aspect-[4/5] w-full max-w-[400px] rounded-[24px] ring-1 ring-white/40 shadow-[0_8px_0_#4d0ad4]"
+            className="object-cover"
           />
           <div>
             <h2 className="heading">Roles I'm seeking</h2>
             <ul className="mt-7 grid gap-x-10 border-t border-line sm:grid-cols-2">
               {availability.roles.map((role) => (
-                <li key={role} className="border-b border-line py-3.5 text-lg md:text-xl">
+                <li key={role} className="border-b border-line py-4 text-lg font-medium md:text-xl">
                   {role}
                 </li>
               ))}
@@ -132,10 +102,10 @@ export function HomePage() {
           <h2 className="heading">What I'm Doing Now</h2>
           <ul className="mt-10 border-t border-line">
             {current.map((item) => (
-              <li key={item.title} className="grid gap-x-10 gap-y-3 border-b border-line py-7 md:grid-cols-[1fr_1.35fr_auto] md:items-baseline">
+              <li key={item.title} className="grid gap-x-10 gap-y-3 border-b border-line py-7 md:grid-cols-[1fr_1.35fr_10rem] md:items-baseline">
                 <h3 className="subheading">{item.title}</h3>
                 <p className="max-w-[34rem] text-dim">{item.text}</p>
-                <Link to={item.to} className="link justify-self-start">
+                <Link to={item.to} className="link justify-self-start md:justify-self-end">
                   {item.link}
                 </Link>
               </li>
@@ -151,20 +121,10 @@ export function HomePage() {
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
-          <ul className="mt-10 grid gap-x-8 gap-y-14 md:grid-cols-2">
+          <ul className="mt-10 grid gap-x-7 gap-y-9 md:grid-cols-2">
             {featuredProjects.map((project) => (
               <li key={project.id}>
-                <BlockImage
-                  src={project.image}
-                  alt={project.imageAlt}
-                  loading="lazy"
-                  frame="aspect-[16/10] rounded-2xl border border-line"
-                  className="h-full w-full object-cover object-top"
-                />
-                <h3 className="subheading mt-5">{project.title}</h3>
-                <p className="mt-2 text-dim">{project.description}</p>
-                <p className="mt-3 text-[0.9375rem]">{project.tech.join(', ')}</p>
-                <ProjectLinks project={project} />
+                <ProjectCard project={project} large />
               </li>
             ))}
           </ul>

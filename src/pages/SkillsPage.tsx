@@ -3,7 +3,7 @@ import { Ground } from '../components/Ground';
 import { Title } from '../components/Title';
 import { world } from '../world/world';
 
-// In the same order as the layers of the block in the world, top first.
+// In the same order as the floors of the tower behind the page, top first.
 const skillCategories = [
   {
     title: 'Programming Languages',
@@ -64,14 +64,16 @@ export function SkillsPage() {
 
   return (
     <>
-      <section className="hero wrap flex min-h-svh flex-col pb-16 pt-28 lg:justify-center lg:pb-32 lg:pt-20">
-        <Title className="title-long">Skills</Title>
-        <p className="lead mt-4 max-w-lg">Languages, frameworks and tools I have used in jobs, research, coursework and projects.</p>
-        <div className="mt-[54svh] w-full rounded-2xl border border-line bg-night/85 px-5 lg:mt-6 lg:max-w-[min(600px,46vw)] lg:rounded-none lg:border-x-0 lg:border-b-0 lg:bg-transparent lg:px-0" data-solid>
+      <section className="wrap flex min-h-svh flex-col pb-20 pt-32 lg:justify-center lg:pb-16 lg:pt-28">
+        <div className="veil">
+          <Title className="title-long">Skills</Title>
+          <p className="lead mt-4 max-w-lg">Languages, frameworks and tools I have used in jobs, research, coursework and projects.</p>
+        </div>
+        <div className="panel mt-[56svh] w-full !py-2 lg:mt-7 lg:max-w-[min(590px,46vw)] lg:!px-6" data-solid>
           {skillCategories.map((group, i) => {
             const active = open === i;
             return (
-              <div key={group.title} className="border-b border-line last:max-lg:border-b-0">
+              <div key={group.title} className="border-b border-line last:border-b-0">
                 <h2>
                   <button type="button" id={`skill-${i}`} aria-expanded={active} aria-controls={`skills-${i}`} className="skill-row" onClick={() => setOpen(i)}>
                     <i className="seam" aria-hidden="true" />
@@ -80,7 +82,7 @@ export function SkillsPage() {
                 </h2>
                 <div id={`skills-${i}`} role="region" aria-labelledby={`skill-${i}`} className={`skill-body ${active ? 'is-open' : ''}`}>
                   <p className="overflow-hidden">
-                    <span className="block pb-5 pl-10 text-lg leading-relaxed">{group.skills.join(', ')}</span>
+                    <span className="block pb-5 pl-[46px] leading-relaxed md:text-lg">{group.skills.join(', ')}</span>
                   </p>
                 </div>
               </div>

@@ -1,44 +1,63 @@
 import * as THREE from 'three';
+import { SKY } from './shaders';
 
-const vertexShader = 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position+cameraPosition,1.);gl_Position=p.xyww;}';
+/** How the painting was made: half width and half height as tangents, pitch and yaw in radians. */
+const FIT = new THREE.Vector4(0.7813, 0.4243, 0.0698, 0.1920);
 
-const fragmentShader = `
-varying vec3 d;uniform float t,f;uniform vec3 aim;
-float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float n(vec3 p){vec3 i=floor(p),q=fract(p);q=q*q*(3.-2.*q);
- return mix(mix(mix(h(i),h(i+vec3(1,0,0)),q.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),q.x),q.y),
- mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),q.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),q.x),q.y),q.z);}
-float b(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.;a*=.5;}return s;}
-void main(){
- vec3 v=normalize(d);float y=v.y;
- // Clouds are flattened towards the horizon, like a real storm shelf.
- vec3 q=vec3(v.x,0.,v.z)/(max(y+.05,0.)+.28)*1.7;
- float c=b(q+vec3(t*.018,t*.01,0.)+b(q*1.4-t*.012)*1.3);
- vec3 k=mix(vec3(.062,.017,.128),vec3(.013,.004,.030),smoothstep(-.02,.20,y));
- k=mix(k,vec3(.004,.0015,.011),smoothstep(.18,.55,y));
- float edge=smoothstep(.36,.62,c);
- k=mix(k+vec3(.036,.011,.072)*(1.-edge)*smoothstep(.5,.0,y),k*.3,edge*.85);
- // The last light on the horizon.
- k+=vec3(.15,.036,.23)*exp(-abs(y-.015)*19.)*(.55+.45*(1.-edge));
- float g=max(dot(v,aim),0.);
- k+=f*(vec3(.62,.46,1.)*(pow(g,30.)*.85+pow(g,6.)*.16)*(.25+1.1*smoothstep(.3,.66,c)));
- gl_FragColor=vec4(k,1.);
- #include <tonemapping_fragment>
- #include <colorspace_fragment>
-}`;
+export interface SkyUniforms {
+  [name: string]: THREE.IUniform;
+  uSky: THREE.IUniform<THREE.Texture | null>;
+  uSkyLight: THREE.IUniform<THREE.Texture | null>;
+  uSkyFit: THREE.IUniform<THREE.Vector4>;
+  uBolt: THREE.IUniform<THREE.Vector3>;
+  uTime: THREE.IUniform<number>;
+}
 
-export function createSky() {
-  const uniforms = { t: { value: 0 }, f: { value: 0 }, aim: { value: new THREE.Vector3(0, 0.2, -1) } };
-  const material = new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, side: THREE.BackSide, depthWrite: false, fog: false });
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), material);
+export const skyUniforms = (): SkyUniforms => ({
+  uSky: { value: null },
+  uSkyLight: { value: null },
+  uSkyFit: { value: FIT },
+  uBolt: { value: new THREE.Vector3() },
+  uTime: { value: 0 },
+});
+
+/** The painted storm, drawn behind everything on one triangle that covers the screen. */
+export function createSky(uniforms: SkyUniforms) {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  const material = new THREE.ShaderMaterial({
+    uniforms: { ...uniforms, uUnproject: { value: new THREE.Matrix4() } },
+    vertexShader: /* glsl */ `
+      uniform mat4 uUnproject;
+      varying vec3 vRay;
+      void main() {
+        vec4 p = uUnproject * vec4(position.xy, 1., 1.);
+        vRay = p.xyz / p.w;
+        gl_Position = vec4(position.xy, 1., 1.);
+      }`,
+    fragmentShader: /* glsl */ `
+      ${SKY}
+      varying vec3 vRay;
+      void main() { gl_FragColor = vec4(skyAt(skyUv(normalize(vRay)), 0.), 1.); }`,
+    depthWrite: false,
+    depthTest: false,
+  });
+  const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false;
-  mesh.renderOrder = -1;
-  return {
-    mesh,
-    aim: (v: THREE.Vector3) => uniforms.aim.value.copy(v).normalize(),
-    update(time: number, flash: number) {
-      uniforms.t.value = time;
-      uniforms.f.value = flash;
-    },
+  mesh.renderOrder = -10;
+  const turn = new THREE.Matrix4();
+  mesh.onBeforeRender = (_r, _s, camera) => {
+    turn.extractRotation(camera.matrixWorld);
+    material.uniforms.uUnproject.value.multiplyMatrices(turn, camera.projectionMatrixInverse);
   };
+  return mesh;
+}
+
+export function loadSky(url: string, colour: boolean, renderer: THREE.WebGLRenderer) {
+  return new THREE.TextureLoader().loadAsync(url).then((texture) => {
+    texture.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping;
+    texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    return texture;
+  });
 }

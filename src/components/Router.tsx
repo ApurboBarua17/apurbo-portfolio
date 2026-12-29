@@ -1,8 +1,7 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import { nav } from '../data/nav';
-import { useCalm } from '../hooks/useCalm';
 import { world } from '../world/world';
 import { Layout } from './Layout';
 import { HomePage } from '../pages/HomePage';
@@ -16,7 +15,8 @@ import { ContactPage } from '../pages/ContactPage';
 function Pages() {
   const { pathname } = useLocation();
 
-  useEffect(() => {
+  // Before the page's own effects, which may point the city at one item.
+  useLayoutEffect(() => {
     const item = nav.find((n) => n.path === pathname);
     if (!item) return;
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -42,9 +42,8 @@ function Pages() {
 
 // Hash routes keep refreshes working on GitHub Pages as well as Vercel.
 export function Router() {
-  const [calm] = useCalm();
   return (
-    <MotionConfig reducedMotion={calm ? 'always' : 'user'}>
+    <MotionConfig reducedMotion="user">
       <HashRouter>
         <Layout>
           <Pages />

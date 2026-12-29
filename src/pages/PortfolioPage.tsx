@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search } from 'lucide-react';
-import { BlockImage } from '../components/BlockImage';
 import { Ground } from '../components/Ground';
+import { Picture } from '../components/Picture';
+import { ProjectCard } from '../components/ProjectCard';
 import { ProjectLinks } from '../components/ProjectLinks';
 import { Title } from '../components/Title';
 import { categories, featuredProjects, projects } from '../data/projects';
@@ -42,7 +43,7 @@ function AllProjects() {
             </button>
           ))}
         </div>
-        <p className="text-dim" role="status">
+        <p role="status">
           {shown.length} of {projects.length} projects
           {shown.length < projects.length && (
             <button type="button" className="link ml-4" onClick={reset}>
@@ -52,30 +53,18 @@ function AllProjects() {
         </p>
       </div>
 
-      <ul className="mt-10 grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout" initial={false}>
           {shown.map((project) => (
             <motion.li
               key={project.id}
               layout="position"
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94 }}
-              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             >
-              <BlockImage
-                src={project.image}
-                alt={project.imageAlt}
-                loading="lazy"
-                columns={8}
-                rows={5}
-                frame="aspect-[16/10] rounded-xl border border-line"
-                className="h-full w-full object-cover object-top"
-              />
-              <h3 className="mt-4 font-display text-xl font-medium leading-tight tracking-tight">{project.title}</h3>
-              <p className="mt-2 text-dim">{project.description}</p>
-              <p className="mt-3 text-[0.9375rem]">{project.tech.join(', ')}</p>
-              <ProjectLinks project={project} />
+              <ProjectCard project={project} />
             </motion.li>
           ))}
         </AnimatePresence>
@@ -91,32 +80,28 @@ export function PortfolioPage() {
 
   return (
     <>
-      <section className="wrap flex min-h-svh flex-col pb-[46svh] pt-28 lg:justify-center lg:pb-32">
-        <Title>Projects</Title>
-        <p className="lead mt-6 max-w-md">Every building in this city is a project. The four tallest come first, then search all {projects.length}.</p>
+      <section className="wrap flex min-h-svh flex-col pb-[46svh] pt-32 lg:justify-center lg:pb-24">
+        <div className="veil">
+          <Title>Projects</Title>
+          <p className="lead mt-6 max-w-md">Four featured projects first, each with its own tower. Below them, search all {projects.length}.</p>
+        </div>
       </section>
 
       <div ref={ref} className="wrap">
         {featuredProjects.map((project, i) => (
           <article key={project.id} data-step={i} className="flex min-h-svh items-center pb-[60svh] lg:pb-24">
             <div className="panel w-full lg:max-w-[560px]" data-solid>
-              <BlockImage
-                src={project.image}
-                alt={project.imageAlt}
-                loading="lazy"
-                frame="aspect-[16/8] rounded-xl"
-                className="h-full w-full object-cover object-top"
-              />
-              <h2 className="mt-6 font-display text-3xl font-medium leading-[1.08] tracking-tight">{project.title}</h2>
+              <Picture src={project.image} alt={project.imageAlt} loading="lazy" frame="aspect-[16/8] rounded-xl" className="object-cover object-top" />
+              <h2 className="mt-6 font-display text-3xl font-semibold leading-[1.08] tracking-tight">{project.title}</h2>
               <dl className="mt-5 space-y-4">
                 {project.details?.map((d) => (
                   <div key={d.label}>
-                    <dt className="font-medium text-ink">{d.label}</dt>
+                    <dt className="font-semibold">{d.label}</dt>
                     <dd className="text-dim">{d.text}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-5 text-[0.9375rem]">{project.tech.join(', ')}</p>
+              <p className="mt-5 text-[0.9375rem] font-medium">{project.tech.join(', ')}</p>
               <ProjectLinks project={project} />
             </div>
           </article>

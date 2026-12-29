@@ -1,94 +1,51 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CloudLightning, Menu, Pause, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { nav } from '../data/nav';
-import { useCalm } from '../hooks/useCalm';
-import { PixelIcon } from './PixelIcon';
 
-function StormButton() {
-  const [calm, setCalm] = useCalm();
-  return (
-    <button type="button" className="chip-button" onClick={() => setCalm(!calm)} aria-label={calm ? 'Start storm' : 'Pause storm'}>
-      {calm ? <CloudLightning size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-      <span className="hidden sm:inline">{calm ? 'Start storm' : 'Pause storm'}</span>
-    </button>
-  );
-}
+const Name = () => (
+  <Link to="/" className="whitespace-nowrap pt-[3px] font-display text-xl font-semibold leading-none tracking-tight">
+    Apurbo Barua
+  </Link>
+);
 
 export function Header() {
   const { pathname } = useLocation();
   const menu = useRef<HTMLDialogElement>(null);
-  const [scrolled, setScrolled] = useState(false);
-  const [tucked, setTucked] = useState(false);
-
-  useEffect(() => menu.current?.close(), [pathname]);
-  useEffect(() => {
-    let last = window.scrollY;
-    // The bottom bar gets out of the way while reading down, and returns on the way up or at the end.
-    const update = () => {
-      const y = window.scrollY;
-      setScrolled(y > 40);
-      const end = y + window.innerHeight > document.documentElement.scrollHeight - 120;
-      if (y < 200 || end) setTucked(false);
-      else if (Math.abs(y - last) > 6) setTucked(y > last);
-      last = y;
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    return () => window.removeEventListener('scroll', update);
-  }, []);
+  const close = () => menu.current?.close();
+  useEffect(close, [pathname]);
 
   return (
-    <header>
-      <div className={`topbar ${scrolled ? 'is-scrolled' : ''}`}>
-        <Link
-          to="/"
-          className={`whitespace-nowrap font-display text-lg font-semibold tracking-tight transition-opacity ${pathname === '/' && !scrolled ? 'pointer-events-none opacity-0' : ''}`}
-          tabIndex={pathname === '/' && !scrolled ? -1 : undefined}
-        >
-          Apurbo Barua
-        </Link>
-        <div className="flex items-center gap-2">
-          <StormButton />
-          <button type="button" className="chip-button lg:hidden" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
-            <Menu size={16} aria-hidden="true" />
-            Menu
-          </button>
-        </div>
-      </div>
-
-      <nav className={`hotbar ${tucked ? 'is-tucked' : ''}`} aria-label="Main">
+    <header className="topbar" data-solid>
+      <Name />
+      <nav className="hidden gap-0.5 lg:flex" aria-label="Main">
         {nav.map((item) => {
           const active = item.path === pathname;
           return (
-            <Link key={item.path} to={item.path} aria-current={active ? 'page' : undefined} className="slot">
-              {active && <motion.span layoutId="slot" className="slot-frame" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-              <PixelIcon rows={item.icon} />
+            <Link key={item.path} to={item.path} aria-current={active ? 'page' : undefined} className="tab">
+              {active && <motion.span layoutId="tab" className="tab-frame" transition={{ type: 'spring', stiffness: 380, damping: 36 }} />}
               <span>{item.label}</span>
             </Link>
           );
         })}
       </nav>
+      <button type="button" className="tab gap-2 lg:hidden" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
+        <Menu size={20} aria-hidden="true" />
+        <span>Menu</span>
+      </button>
 
       <dialog ref={menu} className="menu" aria-label="Menu">
-        <div className="flex items-center justify-between">
-          <span className="font-display text-lg font-semibold tracking-tight">Apurbo Barua</span>
-          <button type="button" className="chip-button" onClick={() => menu.current?.close()}>
-            <X size={16} aria-hidden="true" />
-            Close
+        <div className="flex h-[60px] items-center justify-between pl-5 pr-2">
+          <Name />
+          <button type="button" className="tab gap-2" onClick={close}>
+            <X size={20} aria-hidden="true" />
+            <span>Close</span>
           </button>
         </div>
-        <nav aria-label="Main" className="mt-8 grid">
+        <nav aria-label="Main" className="mt-5 grid px-5">
           {nav.map((item) => (
-            <Link
-              key={item.path}
-              to={item.path}
-              aria-current={item.path === pathname ? 'page' : undefined}
-              className="menu-link"
-              onClick={() => menu.current?.close()}
-            >
-              <PixelIcon rows={item.icon} size={28} />
+            <Link key={item.path} to={item.path} aria-current={item.path === pathname ? 'page' : undefined} className="menu-link" onClick={close}>
               {item.label}
             </Link>
           ))}

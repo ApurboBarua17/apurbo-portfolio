@@ -216,7 +216,7 @@ const versions: { mode: ResumeMode; label: string }[] = [
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
 	return (
-		<section className="grid gap-x-10 gap-y-5 border-t border-[#cfc3ea] py-8 lg:grid-cols-[210px_1fr]">
+		<section className="grid gap-x-10 gap-y-5 border-t border-[#e0d4ff] py-8 lg:grid-cols-[210px_1fr]">
 			<h3 className="font-display text-xl font-semibold leading-tight tracking-tight">{title}</h3>
 			<div className="space-y-7">{children}</div>
 		</section>
@@ -225,7 +225,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Bullets({ items }: { items: string[] }) {
 	return (
-		<ul className="mt-2.5 list-disc space-y-1.5 pl-5 marker:text-[#8f77cf]">
+		<ul className="mt-2.5 list-disc space-y-1.5 pl-5 marker:text-[#7a36ff]">
 			{items.map((item) => (
 				<li key={item}>{item}</li>
 			))}
@@ -238,59 +238,68 @@ export function ResumePage() {
 	const config = resumeConfig[mode];
 	const short = mode.toUpperCase();
 
-	useEffect(() => world.show(`resume-${mode}`), [mode]);
+	// The tower's windows draw code for one version and a bar chart for the other.
+	useEffect(() => world.focus(mode === 'swe' ? 0 : 1), [mode]);
 
 	return (
 		<>
-			<section className="wrap flex min-h-svh flex-col justify-start pb-[48svh] pt-28 lg:justify-center lg:pb-32">
-				<Title>Resume</Title>
-				<p className="lead mt-6 max-w-md">Two versions. Pick one, then download it or read it below.</p>
-				<div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Resume version">
-					{versions.map((v) => (
-						<button key={v.mode} type="button" className="pill bg-night/60" aria-pressed={mode === v.mode} onClick={() => setMode(v.mode)}>
-							{v.label}
-						</button>
-					))}
-				</div>
-				<div className="mt-6 flex flex-wrap gap-4">
-					<a href={config.pdfPath} download={config.downloadName} className="button">
-						<Download size={18} aria-hidden="true" />
-						Download {short} PDF
-					</a>
-					<a href={config.pdfPath} target="_blank" rel="noopener noreferrer" className="button-dark">
-						<Eye size={18} aria-hidden="true" />
-						View {short} PDF
-					</a>
+			<section className="wrap flex min-h-svh flex-col justify-start pb-[50svh] pt-32 lg:justify-center lg:pb-24">
+				<div className="veil [--fade:9rem] [--tail:1rem]">
+					<Title>Resume</Title>
+					<p className="lead mt-6 max-w-md">Two versions. Pick one, then download it or read it below.</p>
+					<div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Resume version">
+						{versions.map((v) => (
+							<button key={v.mode} type="button" className="pill bg-ground/60 backdrop-blur-md" aria-pressed={mode === v.mode} onClick={() => setMode(v.mode)}>
+								{v.label}
+							</button>
+						))}
+					</div>
+					<div className="mt-6 flex flex-wrap gap-3 sm:gap-4">
+						<a href={config.pdfPath} download={config.downloadName} className="button max-sm:flex-1 max-sm:px-3 max-sm:text-[0.9688rem]">
+							<Download size={18} aria-hidden="true" />
+							<span>
+								Download {short}
+								<span className="max-sm:hidden"> PDF</span>
+							</span>
+						</a>
+						<a href={config.pdfPath} target="_blank" rel="noopener noreferrer" className="button-quiet max-sm:flex-1 max-sm:px-3 max-sm:text-[0.9688rem]">
+							<Eye size={18} aria-hidden="true" />
+							<span>
+								View {short}
+								<span className="max-sm:hidden"> PDF</span>
+							</span>
+						</a>
+					</div>
 				</div>
 			</section>
 
-			<div className="wrap max-w-[1080px] pb-24" data-solid>
+			<div className="wrap max-w-[1080px] pb-32" data-solid>
 				<AnimatePresence mode="wait" initial={false}>
 					<motion.article
 						key={mode}
-						initial={{ opacity: 0, y: 60, rotate: 1 }}
-						animate={{ opacity: 1, y: 0, rotate: 0 }}
-						exit={{ opacity: 0, y: -40, rotate: -1 }}
-						transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-						className="rounded-2xl bg-[#f3eefe] p-6 text-[#2a1d47] shadow-2xl shadow-black/50 sm:p-10 lg:p-14"
+						initial={{ opacity: 0, y: 24 }}
+						animate={{ opacity: 1, y: 0 }}
+						exit={{ opacity: 0, y: -12 }}
+						transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+						className="rounded-[24px] bg-white p-6 text-[#2b1a5c] shadow-[0_8px_0_#c9b3ff,0_40px_90px_-20px_rgb(44_0_150_/_0.7)] sm:p-10 lg:p-14"
 					>
 						<header className="pb-9">
-							<h2 className="font-display text-4xl font-semibold tracking-tight text-[#160b2b] sm:text-5xl">Apurbo Barua</h2>
-							<p className="mt-2 text-lg font-medium text-[#5b3fa3]">{config.subtitle}</p>
+							<h2 className="font-display text-4xl font-semibold tracking-tight text-[#1d0660] sm:text-5xl">Apurbo Barua</h2>
+							<p className="mt-2 text-lg font-medium text-[#5a16f2]">{config.subtitle}</p>
 							<ul className="mt-5 flex flex-wrap gap-x-7 gap-y-1.5">
 								<li>Tucson, AZ | Open to Remote & Relocation</li>
 								<li>
-									<a className="underline decoration-[#b9a4e6] underline-offset-4 hover:decoration-[#5b3fa3]" href={`mailto:${links.email}`}>
+									<a className="underline decoration-[#c0a6ff] underline-offset-4 hover:decoration-[#5a16f2]" href={`mailto:${links.email}`}>
 										{links.email}
 									</a>
 								</li>
 								<li>
-									<a className="underline decoration-[#b9a4e6] underline-offset-4 hover:decoration-[#5b3fa3]" href={links.linkedin} target="_blank" rel="noopener noreferrer">
+									<a className="underline decoration-[#c0a6ff] underline-offset-4 hover:decoration-[#5a16f2]" href={links.linkedin} target="_blank" rel="noopener noreferrer">
 										linkedin.com/in/apurbo-barua17
 									</a>
 								</li>
 								<li>
-									<a className="underline decoration-[#b9a4e6] underline-offset-4 hover:decoration-[#5b3fa3]" href={links.github} target="_blank" rel="noopener noreferrer">
+									<a className="underline decoration-[#c0a6ff] underline-offset-4 hover:decoration-[#5a16f2]" href={links.github} target="_blank" rel="noopener noreferrer">
 										github.com/ApurboBarua17
 									</a>
 								</li>
@@ -301,7 +310,7 @@ export function ResumePage() {
 							{education.map((item) => (
 								<div key={item.degree} className="flex flex-col justify-between gap-x-6 sm:flex-row">
 									<div>
-										<h4 className="font-semibold text-[#160b2b]">{item.degree}</h4>
+										<h4 className="font-semibold text-[#1d0660]">{item.degree}</h4>
 										<p>{item.school}</p>
 									</div>
 									<span className="shrink-0 tabular-nums">{item.dates}</span>
@@ -315,7 +324,7 @@ export function ResumePage() {
 									<div key={entry.organization}>
 										<div className="flex flex-col justify-between gap-x-6 sm:flex-row">
 											<div>
-												<h4 className="font-semibold text-[#160b2b]">{entry.title}</h4>
+												<h4 className="font-semibold text-[#1d0660]">{entry.title}</h4>
 												<p>
 													{entry.organization}, {entry.location}
 												</p>
@@ -332,9 +341,9 @@ export function ResumePage() {
 							{config.projects.map((project) => (
 								<div key={project.title}>
 									<div className="flex flex-wrap items-baseline justify-between gap-x-6">
-										<h4 className="font-semibold text-[#160b2b]">{project.title}</h4>
+										<h4 className="font-semibold text-[#1d0660]">{project.title}</h4>
 										{project.href ? (
-											<a href={project.href} target="_blank" rel="noopener noreferrer" className="break-all underline decoration-[#b9a4e6] underline-offset-4 hover:decoration-[#5b3fa3]">
+											<a href={project.href} target="_blank" rel="noopener noreferrer" className="break-all underline decoration-[#c0a6ff] underline-offset-4 hover:decoration-[#5a16f2]">
 												{project.link}
 											</a>
 										) : (
@@ -350,7 +359,7 @@ export function ResumePage() {
 							<dl className="space-y-3">
 								{config.skills.map((group) => (
 									<div key={group.category}>
-										<dt className="font-semibold text-[#160b2b]">{group.category}</dt>
+										<dt className="font-semibold text-[#1d0660]">{group.category}</dt>
 										<dd>{group.items.join(', ')}</dd>
 									</div>
 								))}

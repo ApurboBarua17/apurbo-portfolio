@@ -1,42 +1,67 @@
-import { useEffect, useRef, useState } from 'react';
-import { savedCalm, useCalm } from '../hooks/useCalm';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { assetPath } from '../utils/assetPath';
 import { world } from './world';
 
-/** True when there is no graphics card behind WebGL, so every frame is drawn by the processor. */
+const SKY = window.innerWidth < 700 ? 'sky-small' : 'sky';
+
+/** True when no graphics card is available, so the processor would have to draw every frame. */
 function drawnByProcessor() {
+  if (new URLSearchParams(window.location.search).get('world') === '3d') return false;
   const gl = document.createElement('canvas').getContext('webgl2');
-  const info = gl?.getExtension('WEBGL_debug_renderer_info');
-  const name = info ? String(gl!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  if (!gl) return true;
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
   return /swiftshader|llvmpipe|basic render|software/i.test(name);
 }
 
-/** The storm and the block world behind every page. Loads after the page itself has painted. */
+/** Pictures of the finished city, for machines that cannot draw it live. */
+function Stills() {
+  const page = useSyncExternalStore(world.listen, () => world.page);
+  return (
+    <div className="stills">
+      <picture key={page}>
+        <source media="(min-width: 1024px)" srcSet={assetPath(`world/${page}.webp`)} />
+        <img src={assetPath(`world/${page}-tall.webp`)} alt="" />
+      </picture>
+      <i className="glow" />
+    </div>
+  );
+}
+
+/** The storm and the brick city behind every page. Loads after the page itself has painted. */
 export function World() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
-  const [calm, setCalm] = useCalm();
-  const calmNow = useRef(calm);
-  calmNow.current = calm;
+  const [mode, setMode] = useState<'sky' | 'live' | 'still'>('sky');
+  const calm = useReducedMotion();
 
   useEffect(() => {
     let engine: { dispose(): void } | null = null;
     let gone = false;
     const load = async () => {
+      if (drawnByProcessor()) return setMode('still');
       try {
         const { Engine } = await import('./engine');
         if (gone || !canvas.current) return;
-        // On a slow machine the storm pauses itself. The button starts it again.
-        const pause = () => savedCalm() === null && setCalm(true, false);
-        const weak = savedCalm() === null && drawnByProcessor();
-        if (weak) pause();
-        const next = new Engine(canvas.current, calmNow.current || weak, pause);
+        const next = new Engine(canvas.current, {
+          base: import.meta.env.BASE_URL,
+          sky: SKY,
+          calm: !!calm,
+          tooSlow: () => {
+            world.connect(null);
+            next.dispose();
+            setMode('still');
+          },
+        });
         engine = next;
-        world.connect(next);
         if (import.meta.env.DEV) Object.assign(window, { engine: next });
-        setReady(true);
+        await next.start(world.page, world.target);
+        if (gone) return;
+        world.connect(next);
+        setMode('live');
       } catch {
-        // No WebGL: the painted sky in CSS stays.
+        setMode('still');
       }
     };
     const id = window.setTimeout(load, 60);
@@ -46,13 +71,35 @@ export function World() {
       world.connect(null);
       engine?.dispose();
     };
-    // Loads once. The current setting is read from a ref.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [calm]);
 
-  useEffect(() => world.calm(calm), [calm]);
+  // Nothing is drawn while solid sections cover the whole window.
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const height = window.innerHeight;
+      let covered = 0;
+      document.querySelectorAll('[data-cover]').forEach((el) => {
+        const box = el.getBoundingClientRect();
+        covered += Math.max(0, Math.min(height, box.bottom) - Math.max(0, box.top));
+      });
+      world.hide(covered >= height - 1);
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    queue();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+    };
+  }, [mode]);
 
-  // A click on empty sky or land calls down lightning there.
+  // A click on the sky calls down lightning there.
   useEffect(() => {
     const strike = (e: MouseEvent) => {
       if ((e.target as Element).closest('a, button, input, textarea, select, label, dialog, [data-solid]')) return;
@@ -64,8 +111,8 @@ export function World() {
   }, []);
 
   return (
-    <div className="world" aria-hidden="true">
-      <canvas ref={canvas} className={ready ? 'is-ready' : ''} />
+    <div className="world" aria-hidden="true" style={{ backgroundImage: `url(${assetPath(`world/${SKY}.webp`)})` }}>
+      {mode === 'still' ? <Stills /> : <canvas ref={canvas} className={mode === 'live' ? 'is-ready' : ''} />}
       <div className="world-shade" />
     </div>
   );
