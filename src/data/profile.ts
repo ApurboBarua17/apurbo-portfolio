@@ -9,8 +9,10 @@ export const links = {
 export const availability = {
   headline: 'Open to Summer 2027 internships',
   detail: 'Available full-time from January 2028.',
-  roles: ['Software Engineer', 'AI/ML Engineer', 'Data Analyst', 'Business Intelligence Analyst', 'Business Analyst'],
 };
+
+export const summary =
+  "I'm a computer science graduate of the University of Arizona, now studying for a master's in Management Information Systems at the Eller College of Management. I'm looking for software engineer, AI/ML engineer, data analyst, business intelligence and business analyst roles.";
 
 export const education = [
   {

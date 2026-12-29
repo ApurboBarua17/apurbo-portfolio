@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Ground } from '../components/Ground';
+import { Heading, Rise, Rule } from '../components/Reveal';
 import { Title } from '../components/Title';
 import { world } from '../world/world';
 
@@ -64,45 +64,52 @@ export function SkillsPage() {
 
   return (
     <>
-      <section className="wrap flex min-h-svh flex-col pb-20 pt-32 lg:justify-center lg:pb-16 lg:pt-28">
-        <div className="veil">
+      <section className="side side-top" data-shot>
+        <div className="wrap flex min-h-svh flex-col pt-32 max-lg:!pb-20 lg:justify-center lg:pb-20 lg:pt-28">
           <Title className="title-long">Skills</Title>
           <p className="lead mt-4 max-w-lg">Languages, frameworks and tools I have used in jobs, research, coursework and projects.</p>
-        </div>
-        <div className="panel mt-[56svh] w-full !py-2 lg:mt-7 lg:max-w-[min(590px,46vw)] lg:!px-6" data-solid>
-          {skillCategories.map((group, i) => {
-            const active = open === i;
-            return (
-              <div key={group.title} className="border-b border-line last:border-b-0">
-                <h2>
-                  <button type="button" id={`skill-${i}`} aria-expanded={active} aria-controls={`skills-${i}`} className="skill-row" onClick={() => setOpen(i)}>
-                    <i className="seam" aria-hidden="true" />
-                    {group.title}
-                  </button>
-                </h2>
-                <div id={`skills-${i}`} role="region" aria-labelledby={`skill-${i}`} className={`skill-body ${active ? 'is-open' : ''}`}>
-                  <p className="overflow-hidden">
-                    <span className="block pb-5 pl-[46px] leading-relaxed md:text-lg">{group.skills.join(', ')}</span>
-                  </p>
+          <div className="panel mt-8 w-full !py-2 max-lg:mt-[52svh] lg:max-w-[min(590px,46vw)] lg:!px-6" data-solid>
+            {skillCategories.map((group, i) => {
+              const active = open === i;
+              return (
+                <div key={group.title} className="border-b border-line last:border-b-0">
+                  <h2>
+                    <button type="button" id={`skill-${i}`} aria-expanded={active} aria-controls={`skills-${i}`} className="skill-row" onClick={() => setOpen(i)}>
+                      <i className="seam" aria-hidden="true" />
+                      {group.title}
+                    </button>
+                  </h2>
+                  <div id={`skills-${i}`} role="region" aria-labelledby={`skill-${i}`} className={`skill-body ${active ? 'is-open' : ''}`}>
+                    <p className="overflow-hidden">
+                      <span className="block pb-5 pl-[46px] leading-relaxed md:text-lg">{group.skills.join(', ')}</span>
+                    </p>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      <Ground className="pb-24 pt-16 md:pb-32 md:pt-20">
-        <h2 className="heading">Academic Honors</h2>
-        <p className="lead mt-4 text-dim">Received during my undergraduate degree at the University of Arizona</p>
-        <ul className="mt-10 border-t border-line">
-          {awards.map((award) => (
-            <li key={award.title} className="grid gap-x-10 gap-y-1 border-b border-line py-6 md:grid-cols-2 md:items-baseline">
-              <h3 className="subheading">{award.title}</h3>
-              <p className="text-dim">{award.description}</p>
-            </li>
-          ))}
-        </ul>
-      </Ground>
+      <section className="side" data-shot>
+        <div className="wrap flex min-h-svh pt-24 lg:items-center lg:py-28">
+          <div className="w-full lg:max-w-[620px]">
+            <Heading>Academic Honors</Heading>
+            <p className="lead mt-4 text-dim">Received during my undergraduate degree at the University of Arizona</p>
+            <ul className="mt-9">
+              {awards.map((award, i) => (
+                <li key={award.title}>
+                  <Rule wait={i * 0.1} />
+                  <Rise className="py-5" wait={i * 0.06}>
+                    <h3 className="subheading">{award.title}</h3>
+                    <p className="mt-1 text-dim">{award.description}</p>
+                  </Rise>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

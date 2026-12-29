@@ -41,7 +41,7 @@ function Lightbox({ entries, index, onMove, onClose }: { entries: JournalEntry[]
       }}
     >
       <div className="grid md:grid-cols-[1.5fr_1fr]">
-        <div className="relative h-[46dvh] bg-deep/60 md:h-[min(82dvh,820px)]">
+        <div className="relative h-[46dvh] bg-deep md:h-[min(82dvh,820px)]">
           {/* The small version is already loaded, so it holds the place until the sharp one arrives. */}
           <img src={entry.image} alt="" className="absolute inset-0 h-full w-full object-contain" />
           <img key={entry.id} src={entry.image.replace('journal/', 'journal/large/')} alt={entry.title} className="relative h-full w-full object-contain" />
@@ -60,7 +60,7 @@ function Lightbox({ entries, index, onMove, onClose }: { entries: JournalEntry[]
               <X size={18} aria-hidden="true" />
             </button>
           </div>
-          <h2 className="mt-6 font-display text-2xl font-semibold leading-tight tracking-tight md:text-3xl">{entry.title}</h2>
+          <h2 className="panel-title mt-6">{entry.title}</h2>
           <p className="mt-2 text-dim">{day(entry.date)}</p>
           <p className="mt-5 leading-relaxed">{entry.excerpt}</p>
           <p className="mt-5 text-[0.9375rem] text-dim">{entry.tags.join(', ')}</p>
@@ -77,14 +77,14 @@ export function BlogsPage() {
 
   return (
     <>
-      <section className="wrap flex min-h-svh flex-col pb-[46svh] pt-32 lg:justify-center lg:pb-24">
-        <div className="veil">
+      <section className="side" data-shot>
+        <div className="wrap flex min-h-svh flex-col pt-32 lg:justify-center lg:pb-24">
           <Title>Journal</Title>
           <p className="lead mt-6 max-w-md">Photos and short notes from trips, campus life and milestones.</p>
         </div>
       </section>
 
-      <Ground className="pb-24 pt-14 md:pb-32">
+      <Ground className="pb-24 pt-10 md:pb-32">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tag">
           {tags.map((t) => (
             <button key={t} type="button" className="pill" aria-pressed={tag === t} onClick={() => setTag(t)}>

@@ -216,8 +216,8 @@ const versions: { mode: ResumeMode; label: string }[] = [
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
 	return (
-		<section className="grid gap-x-10 gap-y-5 border-t border-[#e0d4ff] py-8 lg:grid-cols-[210px_1fr]">
-			<h3 className="font-display text-xl font-semibold leading-tight tracking-tight">{title}</h3>
+		<section className="grid gap-x-10 gap-y-5 border-t border-line py-8 lg:grid-cols-[210px_1fr]">
+			<h3 className="subheading text-ink">{title}</h3>
 			<div className="space-y-7">{children}</div>
 		</section>
 	);
@@ -225,7 +225,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Bullets({ items }: { items: string[] }) {
 	return (
-		<ul className="mt-2.5 list-disc space-y-1.5 pl-5 marker:text-[#7a36ff]">
+		<ul className="mt-2.5 list-disc space-y-1.5 pl-5 marker:text-volt">
 			{items.map((item) => (
 				<li key={item}>{item}</li>
 			))}
@@ -243,13 +243,13 @@ export function ResumePage() {
 
 	return (
 		<>
-			<section className="wrap flex min-h-svh flex-col justify-start pb-[50svh] pt-32 lg:justify-center lg:pb-24">
-				<div className="veil [--fade:9rem] [--tail:1rem]">
+			<section className="side" data-shot>
+				<div className="wrap flex min-h-svh flex-col pt-32 lg:justify-center lg:pb-24">
 					<Title>Resume</Title>
 					<p className="lead mt-6 max-w-md">Two versions. Pick one, then download it or read it below.</p>
 					<div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Resume version">
 						{versions.map((v) => (
-							<button key={v.mode} type="button" className="pill bg-ground/60 backdrop-blur-md" aria-pressed={mode === v.mode} onClick={() => setMode(v.mode)}>
+							<button key={v.mode} type="button" className="pill" aria-pressed={mode === v.mode} onClick={() => setMode(v.mode)}>
 								{v.label}
 							</button>
 						))}
@@ -273,7 +273,7 @@ export function ResumePage() {
 				</div>
 			</section>
 
-			<div className="wrap max-w-[1080px] pb-32" data-solid>
+			<div className="wrap max-w-[1080px] pb-32" data-solid data-shot>
 				<AnimatePresence mode="wait" initial={false}>
 					<motion.article
 						key={mode}
@@ -281,25 +281,25 @@ export function ResumePage() {
 						animate={{ opacity: 1, y: 0 }}
 						exit={{ opacity: 0, y: -12 }}
 						transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-						className="rounded-[24px] bg-white p-6 text-[#2b1a5c] shadow-[0_8px_0_#c9b3ff,0_40px_90px_-20px_rgb(44_0_150_/_0.7)] sm:p-10 lg:p-14"
+						className="panel sheet !p-6 text-dim sm:!p-10 lg:!p-14"
 					>
 						<header className="pb-9">
-							<h2 className="font-display text-4xl font-semibold tracking-tight text-[#1d0660] sm:text-5xl">Apurbo Barua</h2>
-							<p className="mt-2 text-lg font-medium text-[#5a16f2]">{config.subtitle}</p>
+							<h2 className="heading text-ink">Apurbo Barua</h2>
+							<p className="mt-2 text-lg font-medium text-glow">{config.subtitle}</p>
 							<ul className="mt-5 flex flex-wrap gap-x-7 gap-y-1.5">
 								<li>Tucson, AZ | Open to Remote & Relocation</li>
 								<li>
-									<a className="underline decoration-[#c0a6ff] underline-offset-4 hover:decoration-[#5a16f2]" href={`mailto:${links.email}`}>
+									<a className="text-glow underline decoration-volt/60 underline-offset-4 hover:decoration-glow" href={`mailto:${links.email}`}>
 										{links.email}
 									</a>
 								</li>
 								<li>
-									<a className="underline decoration-[#c0a6ff] underline-offset-4 hover:decoration-[#5a16f2]" href={links.linkedin} target="_blank" rel="noopener noreferrer">
+									<a className="text-glow underline decoration-volt/60 underline-offset-4 hover:decoration-glow" href={links.linkedin} target="_blank" rel="noopener noreferrer">
 										linkedin.com/in/apurbo-barua17
 									</a>
 								</li>
 								<li>
-									<a className="underline decoration-[#c0a6ff] underline-offset-4 hover:decoration-[#5a16f2]" href={links.github} target="_blank" rel="noopener noreferrer">
+									<a className="text-glow underline decoration-volt/60 underline-offset-4 hover:decoration-glow" href={links.github} target="_blank" rel="noopener noreferrer">
 										github.com/ApurboBarua17
 									</a>
 								</li>
@@ -310,7 +310,7 @@ export function ResumePage() {
 							{education.map((item) => (
 								<div key={item.degree} className="flex flex-col justify-between gap-x-6 sm:flex-row">
 									<div>
-										<h4 className="font-semibold text-[#1d0660]">{item.degree}</h4>
+										<h4 className="font-semibold text-ink">{item.degree}</h4>
 										<p>{item.school}</p>
 									</div>
 									<span className="shrink-0 tabular-nums">{item.dates}</span>
@@ -324,7 +324,7 @@ export function ResumePage() {
 									<div key={entry.organization}>
 										<div className="flex flex-col justify-between gap-x-6 sm:flex-row">
 											<div>
-												<h4 className="font-semibold text-[#1d0660]">{entry.title}</h4>
+												<h4 className="font-semibold text-ink">{entry.title}</h4>
 												<p>
 													{entry.organization}, {entry.location}
 												</p>
@@ -341,9 +341,9 @@ export function ResumePage() {
 							{config.projects.map((project) => (
 								<div key={project.title}>
 									<div className="flex flex-wrap items-baseline justify-between gap-x-6">
-										<h4 className="font-semibold text-[#1d0660]">{project.title}</h4>
+										<h4 className="font-semibold text-ink">{project.title}</h4>
 										{project.href ? (
-											<a href={project.href} target="_blank" rel="noopener noreferrer" className="break-all underline decoration-[#c0a6ff] underline-offset-4 hover:decoration-[#5a16f2]">
+											<a href={project.href} target="_blank" rel="noopener noreferrer" className="break-all text-glow underline decoration-volt/60 underline-offset-4 hover:decoration-glow">
 												{project.link}
 											</a>
 										) : (
@@ -359,7 +359,7 @@ export function ResumePage() {
 							<dl className="space-y-3">
 								{config.skills.map((group) => (
 									<div key={group.category}>
-										<dt className="font-semibold text-[#1d0660]">{group.category}</dt>
+										<dt className="font-semibold text-ink">{group.category}</dt>
 										<dd>{group.items.join(', ')}</dd>
 									</div>
 								))}

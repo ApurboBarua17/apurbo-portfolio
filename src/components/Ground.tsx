@@ -1,14 +1,8 @@
-/** The edge of a section: a long plate with studs and a glowing rim. */
-export const Plate = () => <div className="plate" aria-hidden="true" data-cover />;
-
-/** A solid section that slides up over the city. */
+/** A solid section. It comes out of the dark, covers the city and goes back into the dark. */
 export function Ground({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <section data-solid>
-      <Plate />
-      <div className="floor" data-cover>
-        <div className={`wrap ${className}`}>{children}</div>
-      </div>
+    <section className="floor" data-solid data-cover data-shot>
+      <div className={`wrap relative ${className}`}>{children}</div>
     </section>
   );
 }

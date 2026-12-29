@@ -30,7 +30,7 @@ function Stills() {
   );
 }
 
-/** The storm and the brick city behind every page. Loads after the page itself has painted. */
+/** The storm and the city behind every page. Loads after the page itself has painted. */
 export function World() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<'sky' | 'live' | 'still'>('sky');
@@ -73,6 +73,41 @@ export function World() {
     };
   }, [calm]);
 
+  // The sections marked `data-shot` have one camera shot each, in the same order. The camera rests while a section
+  // fills the middle of the window and moves between two of them. The construction follows the page all the way.
+  useEffect(() => {
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const height = window.innerHeight;
+      const middle = height / 2;
+      const marks = Array.from(document.querySelectorAll('[data-shot]'), (el) => {
+        const box = el.getBoundingClientRect();
+        const reach = Math.min(box.height, height) / 2;
+        return { from: box.top + reach, to: box.bottom - reach };
+      });
+      const next = marks.findIndex((m) => m.from > middle);
+      if (next === 0 || !marks.length) return world.scroll(0, 0);
+      const n = (next < 0 ? marks.length : next) - 1;
+      const way = (from: number) => (next < 0 ? 0 : Math.min(1, Math.max(0, (middle - from) / Math.max(1, marks[next].from - from))));
+      world.scroll(n + way(marks[n].to), n + way(marks[n].from));
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(read);
+    };
+    queue();
+    const observer = new ResizeObserver(queue);
+    observer.observe(document.body);
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+    };
+  }, []);
+
   // Nothing is drawn while solid sections cover the whole window.
   useEffect(() => {
     let frame = 0;
@@ -113,7 +148,6 @@ export function World() {
   return (
     <div className="world" aria-hidden="true" style={{ backgroundImage: `url(${assetPath(`world/${SKY}.webp`)})` }}>
       {mode === 'still' ? <Stills /> : <canvas ref={canvas} className={mode === 'live' ? 'is-ready' : ''} />}
-      <div className="world-shade" />
     </div>
   );
 }

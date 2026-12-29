@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react';
-import { Ground } from '../components/Ground';
 import { Picture } from '../components/Picture';
-import { ProjectCard } from '../components/ProjectCard';
-import { availability, certificates } from '../data/profile';
-import { featuredProjects } from '../data/projects';
+import { ProjectStack } from '../components/ProjectStack';
+import { Heading, LitText, Rise, Rule } from '../components/Reveal';
+import { Title } from '../components/Title';
+import { availability, certificates, summary } from '../data/profile';
 import { assetPath } from '../utils/assetPath';
 
 const current = [
@@ -28,42 +28,17 @@ const current = [
   },
 ];
 
-/** The name. The letters rise into place once. */
-function Name() {
-  let n = 0;
-  return (
-    <h1 className="title hero-name" aria-label="Apurbo Barua">
-      {['Apurbo', 'Barua'].map((word) => (
-        <span key={word} aria-hidden="true" className="block whitespace-nowrap">
-          {[...word].map((letter, i) => (
-            <span key={i} className="letter" style={{ animationDelay: `${80 + n++ * 34}ms` }}>
-              {letter}
-            </span>
-          ))}
-        </span>
-      ))}
-    </h1>
-  );
-}
-
 export function HomePage() {
   return (
     <>
-      <section className="hero wrap flex min-h-svh flex-col pb-[50svh] pt-24 lg:justify-center lg:pb-24 lg:pt-32">
-        <div className="veil [--fade:7rem] [--tail:1.5rem]">
-          <Name />
-          <p className="mt-5 max-w-xl font-display text-xl font-semibold leading-snug md:text-2xl lg:mt-7 lg:max-w-[24rem] xl:max-w-xl">Software Engineer and Graduate Researcher</p>
-          <p className="mt-3 max-w-[31rem] text-base leading-normal md:text-lg md:leading-relaxed">
-            I build web applications and data pipelines, and I research Valley Fever using clinical notes. I have a computer science
-            degree and am now studying business intelligence and analytics.
-          </p>
-          <p className="mt-4 flex items-baseline gap-3 font-semibold leading-normal lg:mt-5">
-            <i aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-volt shadow-[0_0_14px_2px_rgb(255_203_102_/_0.8)]" />
-            <span>
-              {availability.headline}.<span className="block">{availability.detail}</span>
-            </span>
-          </p>
-          <div className="mt-5 flex flex-wrap gap-3 sm:gap-4 lg:mt-7">
+      <section className="hero wrap relative flex min-h-svh flex-col items-center justify-center pb-28 pt-24 text-center" data-shot>
+        <Title className="hero-name" stacked>
+          Apurbo Barua
+        </Title>
+        <div className="hush mt-6 max-w-[35rem] md:mt-8">
+          <p className="text-lg font-medium md:text-[1.375rem]">Software Engineer and Graduate Researcher</p>
+          <p className="mt-3 leading-relaxed [text-wrap:balance] md:text-lg md:leading-relaxed">I build web applications and data pipelines, and I research Valley Fever using clinical notes.</p>
+          <div className="mt-7 flex justify-center gap-3 sm:gap-4">
             <Link to="/portfolio" className="button max-sm:flex-1 max-sm:gap-2 max-sm:px-2 max-sm:text-[0.9688rem]">
               View My Work
               <ArrowRight size={18} aria-hidden="true" />
@@ -74,86 +49,94 @@ export function HomePage() {
             </Link>
           </div>
         </div>
+        <p className="hint" aria-hidden="true">
+          Scroll to build
+          <i />
+        </p>
       </section>
 
-      <Ground className="pb-24 pt-16 md:pb-32 md:pt-24">
-        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,400px)_1fr] md:gap-16">
-          <Picture
-            src={assetPath('apurbo.webp')}
-            alt="Apurbo Barua"
-            width={1060}
-            height={1325}
-            frame="aspect-[4/5] w-full max-w-[400px] rounded-[24px] ring-1 ring-white/40 shadow-[0_8px_0_#4d0ad4]"
-            className="object-cover"
-          />
-          <div>
-            <h2 className="heading">Roles I'm seeking</h2>
-            <ul className="mt-7 grid gap-x-10 border-t border-line sm:grid-cols-2">
-              {availability.roles.map((role) => (
-                <li key={role} className="border-b border-line py-4 text-lg font-medium md:text-xl">
-                  {role}
+      <section className="side" data-shot>
+        <div className="wrap flex min-h-svh pt-24 lg:items-center lg:py-28">
+          <div className="grid items-center gap-8 md:grid-cols-[230px_1fr] md:gap-12 lg:max-w-[760px]">
+            <Rise>
+              <Picture src={assetPath('apurbo.webp')} alt="Apurbo Barua" width={1060} height={1325} frame="portrait aspect-[4/5] w-[190px] rounded-xl md:w-full" className="object-cover" />
+            </Rise>
+            <div>
+              <LitText className="summary">{summary}</LitText>
+              <Rise className="mt-5">
+                <p className="text-lg text-dim">
+                  {availability.headline}. {availability.detail}
+                </p>
+              </Rise>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="side" data-shot>
+        <div className="wrap flex min-h-svh pt-24 lg:items-center lg:py-28">
+          <div className="w-full lg:max-w-[620px]">
+            <Heading>What I'm Doing Now</Heading>
+            <ul className="mt-9">
+              {current.map((item, i) => (
+                <li key={item.title}>
+                  <Rule wait={i * 0.12} />
+                  <Rise className="py-6" wait={i * 0.08}>
+                    <h3 className="subheading">{item.title}</h3>
+                    <p className="mt-2 max-w-[34rem] text-dim">{item.text}</p>
+                    <Link to={item.to} className="link mt-3">
+                      {item.link}
+                    </Link>
+                  </Rise>
                 </li>
               ))}
             </ul>
           </div>
         </div>
+      </section>
 
-        <div className="mt-24 md:mt-32">
-          <h2 className="heading">What I'm Doing Now</h2>
-          <ul className="mt-10 border-t border-line">
-            {current.map((item) => (
-              <li key={item.title} className="grid gap-x-10 gap-y-3 border-b border-line py-7 md:grid-cols-[1fr_1.35fr_10rem] md:items-baseline">
-                <h3 className="subheading">{item.title}</h3>
-                <p className="max-w-[34rem] text-dim">{item.text}</p>
-                <Link to={item.to} className="link justify-self-start md:justify-self-end">
-                  {item.link}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="mt-24 md:mt-32">
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 className="heading">Featured Projects</h2>
-            <Link to="/portfolio" className="link">
+      <section className="relative" data-shot>
+        <div className="wrap py-28 md:py-36">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+            <Heading>Featured Projects</Heading>
+            <Link to="/portfolio" className="button button-quiet">
               See More Projects
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
-          <ul className="mt-10 grid gap-x-7 gap-y-9 md:grid-cols-2">
-            {featuredProjects.map((project) => (
-              <li key={project.id}>
-                <ProjectCard project={project} large />
-              </li>
-            ))}
-          </ul>
+          <ProjectStack />
         </div>
+      </section>
 
-        <div className="mt-24 md:mt-32">
-          <h2 className="heading">Professional Certificates</h2>
-          <p className="lead mt-4 text-dim">Courses and specializations completed on Coursera</p>
-          <ul className="mt-10 border-t border-line">
-            {certificates.map((cert) => (
-              <li key={cert.credentialId} className="grid gap-x-10 gap-y-1 border-b border-line py-6 md:grid-cols-[1.4fr_1fr_auto] md:items-baseline">
-                <div>
-                  <h3 className="subheading">{cert.title}</h3>
-                  <p className="mt-1 text-dim">{cert.issuer}</p>
-                </div>
-                <p className="text-dim">
-                  {cert.kind}, {cert.date}
-                  <br />
-                  Credential ID: {cert.credentialId}
-                </p>
-                <a href={cert.link} target="_blank" rel="noopener noreferrer" className="link mt-2 justify-self-start">
-                  Verify on Coursera
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
+      <section className="side" data-shot>
+        <div className="wrap flex min-h-svh pt-24 lg:items-center lg:py-28">
+          <div className="w-full lg:max-w-[620px]">
+            <Heading>Professional Certificates</Heading>
+            <p className="lead mt-4 text-dim">Courses and specializations completed on Coursera</p>
+            <ul className="mt-9">
+              {certificates.map((cert, i) => (
+                <li key={cert.credentialId}>
+                  <Rule wait={i * 0.12} />
+                  <Rise className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 py-6" wait={i * 0.08}>
+                    <div>
+                      <h3 className="subheading">{cert.title}</h3>
+                      <p className="mt-1.5">{cert.issuer}</p>
+                      <p className="text-dim">
+                        {cert.kind}, {cert.date}
+                      </p>
+                      <p className="text-dim">Credential ID: {cert.credentialId}</p>
+                    </div>
+                    <a href={cert.link} target="_blank" rel="noopener noreferrer" className="link">
+                      Verify on Coursera
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  </Rise>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </Ground>
+      </section>
     </>
   );
 }

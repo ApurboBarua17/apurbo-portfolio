@@ -1,11 +1,11 @@
-import type { WorldPage } from './city';
 import type { Engine } from './engine';
+import type { WorldPage } from './places';
 
 // Pages talk to the city through this. Calls made before it has loaded are kept.
 let engine: Engine | null = null;
 let page: WorldPage = 'home';
 let focus: number | null = null;
-let timer = 0;
+let at: [shot: number, build: number] = [0, 0];
 const listeners = new Set<() => void>();
 
 export const world = {
@@ -23,20 +23,24 @@ export const world = {
     engine = next;
     engine?.setPage(page);
     engine?.setFocus(focus);
+    engine?.scroll(...at);
   },
   show(next: WorldPage) {
-    window.clearTimeout(timer);
     page = next;
     focus = null;
+    at = [0, 0];
     engine?.setPage(next);
     listeners.forEach((l) => l());
   },
-  /** Points the city at one item. With `strike`, lightning hits it once the camera has turned there. */
-  focus(index: number | null, strike = false) {
-    window.clearTimeout(timer);
+  /** Tells the city where on the page the visitor is, counted in shots: once for the camera, once for the construction. */
+  scroll(shot: number, build: number) {
+    at = [shot, build];
+    engine?.scroll(shot, build);
+  },
+  /** Lights up one item. */
+  focus(index: number | null) {
     focus = index;
     engine?.setFocus(index);
-    if (strike && index !== null) timer = window.setTimeout(() => engine?.strike(index), 900);
   },
   strike(index?: number) {
     engine?.strike(index);

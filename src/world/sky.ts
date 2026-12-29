@@ -1,28 +1,9 @@
 import * as THREE from 'three';
 import { SKY } from './shaders';
-
-/** How the painting was made: half width and half height as tangents, pitch and yaw in radians. */
-const FIT = new THREE.Vector4(0.7813, 0.4243, 0.0698, 0.1920);
-
-export interface SkyUniforms {
-  [name: string]: THREE.IUniform;
-  uSky: THREE.IUniform<THREE.Texture | null>;
-  uSkyLight: THREE.IUniform<THREE.Texture | null>;
-  uSkyFit: THREE.IUniform<THREE.Vector4>;
-  uBolt: THREE.IUniform<THREE.Vector3>;
-  uTime: THREE.IUniform<number>;
-}
-
-export const skyUniforms = (): SkyUniforms => ({
-  uSky: { value: null },
-  uSkyLight: { value: null },
-  uSkyFit: { value: FIT },
-  uBolt: { value: new THREE.Vector3() },
-  uTime: { value: 0 },
-});
+import type { WorldUniforms } from './uniforms';
 
 /** The painted storm, drawn behind everything on one triangle that covers the screen. */
-export function createSky(uniforms: SkyUniforms) {
+export function createSky(uniforms: WorldUniforms) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
   const material = new THREE.ShaderMaterial({
@@ -38,7 +19,12 @@ export function createSky(uniforms: SkyUniforms) {
     fragmentShader: /* glsl */ `
       ${SKY}
       varying vec3 vRay;
-      void main() { gl_FragColor = vec4(skyAt(skyUv(normalize(vRay)), 0.), 1.); }`,
+      uniform float uSkyGain;
+      void main() {
+        vec3 r = normalize(vRay);
+        // The clouds under the city stay in the shade.
+        gl_FragColor = vec4(skyAt(skyUv(r), 0.) * mix(.38, 1., smoothstep(-.26, -.03, r.y)) * uSkyGain, 1.);
+      }`,
     depthWrite: false,
     depthTest: false,
   });

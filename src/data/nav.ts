@@ -1,4 +1,4 @@
-import type { WorldPage } from '../world/city';
+import type { WorldPage } from '../world/places';
 
 export interface NavItem {
   path: string;

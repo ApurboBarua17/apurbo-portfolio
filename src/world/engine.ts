@@ -1,21 +1,28 @@
 import * as THREE from 'three';
-import { GROUPS, type WorldUniforms } from './bricks';
-import { ORDER, type WorldPage } from './city';
-import { createClouds } from './clouds';
+import { rnd } from './city';
+import { Skyline, type Block } from './facade';
+import { createGrid } from './grid';
 import { Lightning } from './lightning';
 import { Pace } from './pace';
+import { Place } from './place';
+import { LOT, ORDER, type Shot, type WorldPage } from './places';
 import { Post } from './post';
-import { Quarter } from './quarter';
-import { createSky, loadSky, skyUniforms } from './sky';
+import { createSky, loadSky } from './sky';
+import { createUniforms, type WorldUniforms } from './uniforms';
 
-/** How far apart two districts are while the camera flies from one to the next. */
-const STEP = 170;
-/** From this width on, text stands beside the city instead of above it. */
+/** How far apart two places are while the camera flies from one to the next. */
+const STEP = LOT * 10;
+/** From this width on, text stands beside the city instead of in front of it. */
 const WIDE = 1024;
 /** The most pixels drawn in a frame: a laptop with a high-resolution screen gets all of its own. */
 const PIXELS = 6e6;
 /** Milliseconds between two frames at least. Displays above 100 Hz show every second frame, which saves battery. */
 const REST = 9.5;
+/** The skyline repeats after this many studs. */
+const HORIZON = LOT * 46;
+/** The direction the sky was painted in, and how much of a turn it follows. */
+const SKY_YAW = 0.192;
+const SKY_FOLLOWS = 0.78;
 
 export interface EngineOptions {
   base: string;
@@ -27,33 +34,54 @@ export interface EngineOptions {
   tooSlow: () => void;
 }
 
+const VIEW = { x: 0, y: 19, z: 0, distance: 150, pitch: 0, heading: 0, shift: 0, valley: 0 };
+type View = typeof VIEW;
+const KEYS = Object.keys(VIEW) as (keyof View)[];
+
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Hundreds of towers on the lots behind the places. */
+function horizon() {
+  const blocks: Block[] = [];
+  const half = HORIZON / LOT / 2;
+  for (let j = 6; j <= 21; j++)
+    for (let i = -half; i < half; i++) {
+      const r = rnd(i, 11, j);
+      if (r < 0.26) continue;
+      const w = 9 + Math.floor(rnd(i, 12, j) * 4) * 2;
+      const high = 12 + r ** 2.4 * 104 + j * 1.6;
+      blocks.push({ x: i * LOT, z: -j * LOT, w, d: 12, low: -14, high });
+      if (r > 0.72) blocks.push({ x: i * LOT, z: -j * LOT, w: w - 5, d: 7, low: high - 1, high: high + 5 + r * 9 });
+    }
+  return blocks;
+}
+
 export class Engine {
   readonly renderer: THREE.WebGLRenderer;
-  readonly camera = new THREE.PerspectiveCamera(34, 1, 4, 900);
+  readonly camera = new THREE.PerspectiveCamera(34, 1, 2, 1400);
   time = 0;
-  /** What the camera looks at, and how it gets there. */
-  readonly view = { x: 0, y: 14, distance: 92, pitch: 0.13, heading: 0 };
+  /** Where the camera is right now, and how fast each part of that changes. */
+  readonly view: View = { ...VIEW };
+  private speed: View = { ...VIEW };
 
   private post: Post;
   private scene = new THREE.Scene();
-  private screen = { value: new THREE.Vector2(1, 1) };
-  private uniforms: WorldUniforms = {
-    ...skyUniforms(),
-    uGroup: { value: Array.from({ length: GROUPS }, () => new THREE.Vector4()) },
-    uFlash: { value: 0 },
-    uFar: { value: new THREE.Vector2(96, 150) },
-    uVeil: { value: new THREE.Vector2(-1e6, -1e5) },
-  };
-  private sun = new THREE.DirectionalLight('#fff', 1);
-  private clouds: ReturnType<typeof createClouds> | null = null;
-  private lightning = new Lightning(this.uniforms, this.screen);
-  private quarters = new Map<WorldPage, Quarter>();
-  private here: Quarter | null = null;
-  private focus: number | null = null;
-  private speed = { x: 0 };
+  private uniforms: WorldUniforms = createUniforms();
+  private lightning = new Lightning(this.uniforms);
+  private skyline = new Skyline(horizon(), this.uniforms, HORIZON);
+  private grid = createGrid(this.uniforms, LOT / 2, -1.6);
+  private places = new Map<WorldPage, Place>();
+  private here: Place | null = null;
+  /** The item the page asked for, and the one that is lit. */
+  private chosen: number | null = null;
+  private lit: number | null = null;
+  /** Position on the page, counted in shots: for the camera, and for the construction. */
+  private at = { shot: 0, build: 0 };
   private pointer = new THREE.Vector2();
   private lean = new THREE.Vector2();
-  private nextBolt = 4;
+  private touched = -9;
+  private nextBolt = 5;
+  private aim: { at: number; index: number } | null = null;
   private frame = 0;
   private last = 0;
   private ready = false;
@@ -69,18 +97,10 @@ export class Engine {
   constructor(private canvas: HTMLCanvasElement, private options: EngineOptions) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.NoToneMapping;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.post = new Post(this.renderer);
-    this.scene.add(createSky(this.uniforms));
-    this.scene.add(this.lightning.bolt.mesh);
-    this.sun.position.set(60, 56, 57);
-    this.sun.castShadow = true;
-    this.sun.shadow.mapSize.setScalar(2048);
-    Object.assign(this.sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -40, near: 1, far: 220 });
-    this.sun.shadow.normalBias = 0.12;
-    this.sun.shadow.bias = -0.0008;
-    this.scene.add(this.sun, this.sun.target);
+    KEYS.forEach((key) => (this.speed[key] = 0));
+    this.scene.add(createSky(this.uniforms), this.lightning.bolt.mesh, this.skyline.mesh, this.grid);
+    this.skyline.mesh.renderOrder = 9;
     this.resize();
     window.addEventListener('resize', this.resize);
     window.addEventListener('pointermove', this.point, { passive: true });
@@ -90,18 +110,46 @@ export class Engine {
   /** Loads the pictures, prepares the shaders, then starts the loop. */
   async start(page: WorldPage, focus: number | null) {
     const { base } = this.options;
-    const [sky, light, puffs] = await Promise.all([this.options.sky, 'light', 'puffs'].map((name) => loadSky(`${base}world/${name}.webp`, true, this.renderer)));
+    const [sky, light] = await Promise.all([this.options.sky, 'light'].map((name) => loadSky(`${base}world/${name}.webp`, true, this.renderer)));
     if (this.gone) return;
     this.uniforms.uSky.value = sky;
     this.uniforms.uSkyLight.value = light;
-    this.clouds = createClouds(this.uniforms, puffs);
-    this.scene.add(this.clouds.mesh);
     this.ready = true;
     this.setPage(page);
     this.setFocus(focus);
     await this.renderer.compileAsync(this.scene, this.camera);
+    if (!this.options.calm) await this.prepare();
     if (this.gone) return;
     this.pause(this.paused);
+  }
+
+  /** The part of the city behind a page. */
+  private place(page: WorldPage) {
+    let place = this.places.get(page);
+    if (!place) {
+      place = new Place(page, this.uniforms);
+      place.group.visible = false;
+      this.places.set(page, place);
+      this.scene.add(place.group);
+    }
+    return place;
+  }
+
+  /** Builds the parts behind the other pages and hands them to the graphics card, one at a time, so that flying there costs no frames later. */
+  private async prepare() {
+    const tiny = new THREE.WebGLRenderTarget(1, 1);
+    for (const page of ORDER) {
+      if (this.places.has(page)) continue;
+      await new Promise((done) => setTimeout(done));
+      if (this.gone) break;
+      const { group } = this.place(page);
+      group.visible = true;
+      this.renderer.setRenderTarget(tiny);
+      this.renderer.render(group, this.camera);
+      this.renderer.setRenderTarget(null);
+      group.visible = false;
+    }
+    tiny.dispose();
   }
 
   pause(on: boolean) {
@@ -127,36 +175,35 @@ export class Engine {
     if (!this.ready || this.here?.page === page) return;
     const from = this.here;
     const way = from && ORDER.indexOf(page) < ORDER.indexOf(from.page) ? -1 : 1;
-    let next = this.quarters.get(page);
-    if (!next) {
-      next = new Quarter(page, this.uniforms, this.screen, this.width < WIDE ? 9 : 14);
-      this.quarters.set(page, next);
-    }
+    const next = this.place(page);
     if (from && !next.group.visible) next.group.position.x = from.group.position.x + way * STEP;
-    if (from && !next.group.parent) next.group.position.x = from.group.position.x + way * STEP;
-    this.scene.add(next.group);
+    if (!next.open) next.begin(this.time, this.options.calm);
     next.group.visible = true;
-    next.begin(this.time, this.options.calm ? 1 : from ? 0.45 : 0.12);
-    next.setFocus(null);
-    this.focus = null;
+    this.chosen = this.lit = null;
+    this.aim = null;
+    this.at.shot = this.at.build = 0;
     this.here = next;
     if (!from) Object.assign(this.view, this.goal());
     this.changed();
   }
 
+  /** Follows the page. Both numbers count shots: 1.5 is halfway between the second and the third. */
+  scroll(shot: number, build: number) {
+    this.at.shot = shot;
+    this.at.build = build;
+  }
+
   setFocus(index: number | null) {
-    this.focus = index;
-    this.here?.setFocus(index);
+    this.chosen = index;
     this.changed();
   }
 
   /** Lightning on one item of the page, or anywhere in the clouds. */
   strike(index?: number) {
-    const hits = this.here?.district.hits;
+    const hits = this.here?.plan.hits;
     if (this.options.calm || !this.here) return;
     if (hits && index !== undefined && hits[index]) {
-      this.lightning.strike(this.time, this.here.place(hits[index]), true, this.view.x);
-      this.nextBolt = this.time + 6;
+      if (this.lightning.strike(this.time, this.here.spot(hits[index]), true, this.view.x)) this.nextBolt = this.time + 7;
     } else this.far();
   }
 
@@ -164,23 +211,27 @@ export class Engine {
     if (this.options.calm || !this.ready) return;
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2((x / this.width) * 2 - 1, 1 - (y / this.height) * 2), this.camera);
-    const { origin, direction } = ray.ray;
-    const t = (-85 - origin.z) / direction.z;
-    const at = origin.addScaledVector(direction, t);
-    at.y = Math.max(at.y, -8);
-    if (this.lightning.strike(this.time, at, false, this.view.x)) this.nextBolt = this.time + 6;
+    const at = ray.ray.at(this.view.distance + 100, new THREE.Vector3());
+    at.y = Math.max(at.y, -4);
+    if (this.lightning.strike(this.time, at, false, this.view.x)) this.nextBolt = this.time + 7;
   }
 
+  /** A bolt somewhere behind the city. */
   private far() {
-    const x = this.view.x + (Math.random() - 0.32) * 110;
-    if (this.lightning.strike(this.time, new THREE.Vector3(x, -10, -95 - Math.random() * 50), false, this.view.x)) this.nextBolt = this.time + 5 + Math.random() * 4;
+    const { x, z, heading } = this.view;
+    const depth = 110 + Math.random() * 60;
+    const side = (Math.random() - 0.4) * 130;
+    const at = new THREE.Vector3(x - Math.sin(heading) * depth + Math.cos(heading) * side, -4, z - Math.cos(heading) * depth - Math.sin(heading) * side);
+    if (this.lightning.strike(this.time, at, false, x)) this.nextBolt = this.time + 6 + Math.random() * 5;
   }
 
   /** The graphics card gave up. */
   private lost = () => this.options.tooSlow();
 
   private point = (e: PointerEvent) => {
-    if (e.pointerType === 'mouse') this.pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+    if (e.pointerType !== 'mouse') return;
+    this.pointer.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
+    this.touched = this.time;
   };
 
   private resize = () => {
@@ -196,83 +247,124 @@ export class Engine {
 
   private fit() {
     const { width: w, height: h } = this;
-    const wide = w >= WIDE;
-    this.full = Math.min(this.density, wide ? 2 : 2.5, Math.sqrt(PIXELS / (w * h)));
+    this.full = Math.min(this.density, w >= WIDE ? 2 : 2.5, Math.sqrt(PIXELS / (w * h)));
     const ratio = this.full * this.pace.scale;
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h, false);
     const [pw, ph] = [Math.round(w * ratio), Math.round(h * ratio)];
     this.post.size(pw, ph);
-    this.screen.value.set(pw, ph);
+    this.uniforms.uScreen.value.set(pw, ph);
+    this.uniforms.uRatio.value = ratio;
+    this.uniforms.uSkyGain.value = w < WIDE ? 0.66 : 0.86;
     this.camera.aspect = w / h;
-    this.camera.setViewOffset(w, h, wide ? -w * 0.19 : 0, wide ? 0 : -h * 0.2, w, h);
-    this.camera.updateProjectionMatrix();
     if (this.options.calm) this.changed();
     else if (this.ready && this.paused) this.draw();
   }
 
-  /** Where the camera should be for the page and item that are open. */
-  private goal() {
-    const { view, stops } = this.here!.district;
-    const x = this.here!.group.position.x;
+  /** A shot as it looks on this screen. */
+  private frameOf(shot: Shot): View {
     const aspect = this.width / this.height;
-    const phone = THREE.MathUtils.clamp((0.75 - aspect) / 0.29, 0, 1);
-    const zoom = this.width < WIDE ? 1 + ((view.narrow ?? 1.15) - 1) * phone : Math.max(1, 1.5 / aspect);
-    const goal = { x, y: view.y + (view.lift ?? 0) * phone, distance: view.distance * zoom, pitch: view.pitch };
-    if (stops && this.focus !== null && stops[this.focus]) {
-      const at = this.here!.place(stops[this.focus]);
-      goal.x += (at.x - x) * (phone ? 0.7 : 0.3);
-      goal.y += (at.y - view.y) * 0.22;
-      goal.distance *= 0.93;
-    }
-    return goal;
+    const wide = this.width >= WIDE;
+    const s = wide || !shot.narrow ? shot : { ...shot, ...shot.narrow };
+    const zoom = wide ? Math.max(1, 1.5 / aspect) : THREE.MathUtils.clamp(0.86 / aspect, 1, 1.5);
+    const { x } = this.here!.group.position;
+    return { x: x + s.at[0], y: s.at[1], z: s.at[2], distance: s.distance * zoom, pitch: s.pitch, heading: s.heading, shift: wide ? s.shift : 0, valley: this.here!.plan.valley };
+  }
+
+  /** Where the camera should be for this point of the page. */
+  private goal() {
+    const { shots } = this.here!.plan;
+    const t = this.options.calm ? 0 : THREE.MathUtils.clamp(this.at.shot, 0, shots.length - 1);
+    const i = Math.min(Math.floor(t), shots.length - 2);
+    const a = this.frameOf(shots[i]);
+    const b = this.frameOf(shots[i + 1]);
+    const f = THREE.MathUtils.smoothstep(t - i, 0, 1);
+    KEYS.forEach((key) => (a[key] = mix(a[key], b[key], f)));
+    return a;
+  }
+
+  /** The share of each landmark that should stand at this point of the page. */
+  private built() {
+    const { shots, landmarks } = this.here!.plan;
+    const t = THREE.MathUtils.clamp(this.at.build, 0, shots.length - 1);
+    const i = Math.min(Math.floor(t), shots.length - 2);
+    const of = (shot: Shot, k: number) => (typeof shot.build === 'number' ? shot.build : shot.build[k]);
+    return landmarks.map((_, k) => mix(of(shots[i], k), of(shots[i + 1], k), t - i));
   }
 
   private step(dt: number) {
-    const { view, options } = this;
+    const { view, speed, options, time } = this;
+    const here = this.here!;
     const goal = this.goal();
     if (options.calm) Object.assign(view, goal);
     else {
-      // A critically damped spring: quick to answer, soft to arrive.
-      const k = 3.4;
+      // Critically damped springs: quick to answer, soft to arrive.
+      const k = 3.6;
       const pull = Math.exp(-k * dt);
-      const off = view.x - goal.x;
-      const c = (this.speed.x + k * off) * dt;
-      this.speed.x = (this.speed.x - k * c) * pull;
-      view.x = goal.x + (off + c) * pull;
-      const near = 1 - Math.exp(-dt * 2.2);
-      view.y += (goal.y - view.y) * near;
-      view.distance += (goal.distance - view.distance) * near;
-      view.pitch += (goal.pitch - view.pitch) * near;
+      for (const key of KEYS) {
+        const off = view[key] - goal[key];
+        const c = (speed[key] + k * off) * dt;
+        speed[key] = (speed[key] - k * c) * pull;
+        view[key] = goal[key] + (off + c) * pull;
+      }
       this.lean.lerp(this.pointer, 1 - Math.exp(-dt * 2));
-      view.heading = this.lean.x * 0.035 + Math.sin(this.time * 0.11) * 0.012;
-      if (this.time > this.nextBolt) {
-        if (Math.random() < 0.6) this.far();
-        else {
-          this.lightning.rumble(this.time);
-          this.nextBolt = this.time + 2.4 + Math.random() * 2.6;
-        }
+    }
+
+    // The page may choose an item. Otherwise the shot does, and lightning marks the change.
+    const { shots, solo, hits } = here.plan;
+    const shot = shots[THREE.MathUtils.clamp(Math.round(this.at.shot), 0, shots.length - 1)];
+    const lit = this.chosen ?? shot.focus ?? null;
+    if (lit !== this.lit) {
+      this.lit = lit;
+      this.aim = solo && hits && lit !== null && this.chosen === null ? { at: time + 1.1, index: lit } : null;
+    }
+    if (this.aim && time > this.aim.at) {
+      this.strike(this.aim.index);
+      this.aim = null;
+    }
+    if (!options.calm && time > this.nextBolt) {
+      if (Math.random() < 0.55) this.far();
+      else {
+        this.lightning.rumble(time);
+        this.nextBolt = time + 3 + Math.random() * 3;
       }
     }
-    this.lightning.update(this.time);
-    for (const quarter of this.quarters.values()) {
-      if (quarter !== this.here && Math.abs(quarter.group.position.x - view.x) > STEP * 0.9) quarter.group.visible = false;
-      if (quarter.group.visible) quarter.update(this.time, dt, options.calm);
+    this.lightning.update(time);
+
+    const built = this.built();
+    for (const place of this.places.values()) {
+      if (place !== here && Math.abs(place.group.position.x - view.x) > STEP * 0.7) place.group.visible = false;
+      if (place === here) place.update(time, dt, options.calm, built, lit);
     }
-    this.sun.position.set(view.x + 60, 56, 57);
-    this.sun.target.position.set(view.x, 0, 0);
-    this.clouds?.centre(view.x);
+    this.grid.position.x = view.x;
+    this.grid.position.z = view.z;
+    const intro = options.calm ? 1 : THREE.MathUtils.smoothstep(time, 0.1, 2.6);
+    this.grid.material.uniforms.uDrawn.value = intro;
+    this.skyline.rise = options.calm ? 1 : THREE.MathUtils.clamp((time - 0.2) / 3.4, 0, 1);
+    this.skyline.centre(view.x, here.group.position.x, view.valley);
+
+    const strength = options.calm ? 0 : Math.exp(-Math.max(0, time - this.touched - 1.2) * 1.4);
+    const { value: p } = this.uniforms.uPointer;
+    const { x: pw, y: ph } = this.uniforms.uScreen.value;
+    const chase = 1 - Math.exp(-dt * 9);
+    p.set(mix(p.x, (this.pointer.x * 0.5 + 0.5) * pw, chase), mix(p.y, (0.5 - this.pointer.y * 0.5) * ph, chase), mix(p.z, strength, chase));
   }
 
   draw() {
     const v = this.view;
-    const pitch = v.pitch + this.lean.y * 0.02;
-    this.uniforms.uTime.value = this.time;
-    this.uniforms.uFar.value.x = v.distance - 4;
-    this.camera.position.set(v.x + Math.sin(v.heading) * Math.cos(pitch) * v.distance, v.y + Math.sin(pitch) * v.distance, Math.cos(v.heading) * Math.cos(pitch) * v.distance);
-    this.camera.lookAt(v.x, v.y, 0);
-    this.camera.updateMatrixWorld();
-    this.post.render(this.scene, this.camera);
+    const { width: w, height: h, camera, uniforms, lean } = this;
+    const sway = this.options.calm ? 0 : Math.sin(this.time * 0.11) * 0.012;
+    const heading = v.heading + lean.x * 0.03 + sway;
+    const pitch = v.pitch + lean.y * 0.016;
+    uniforms.uTime.value = this.time;
+    uniforms.uFar.value.x = v.distance - 4;
+    uniforms.uSkyFit.value.w = SKY_YAW + heading * SKY_FOLLOWS;
+    camera.setViewOffset(w, h, -v.shift * w, w < WIDE ? -0.12 * h : 0, w, h);
+    camera.position.set(v.x + Math.sin(heading) * Math.cos(pitch) * v.distance, v.y + Math.sin(pitch) * v.distance, v.z + Math.cos(heading) * Math.cos(pitch) * v.distance);
+    camera.position.y = Math.max(camera.position.y, 4);
+    camera.lookAt(v.x, v.y, v.z);
+    camera.updateMatrixWorld();
+    this.post.render(this.scene, camera);
   }
 
   /** Moves the world on by a number of seconds without waiting for them. Used for pictures and tests. */
@@ -306,7 +398,8 @@ export class Engine {
     window.removeEventListener('resize', this.resize);
     window.removeEventListener('pointermove', this.point);
     this.canvas.removeEventListener('webglcontextlost', this.lost);
-    this.quarters.forEach((quarter) => quarter.dispose());
+    this.places.forEach((place) => place.dispose());
+    this.skyline.dispose();
     this.lightning.bolt.dispose();
     this.post.dispose();
     this.renderer.dispose();

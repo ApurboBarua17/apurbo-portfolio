@@ -19,14 +19,14 @@ varying vec2 vUv;uniform sampler2D uMap;uniform vec2 uPx;
 vec3 s(float x,float y){return texture2D(uMap,vUv+vec2(x,y)*uPx).rgb;}
 void main(){gl_FragColor=vec4((s(0.,0.)*4.+(s(-1.,0.)+s(1.,0.)+s(0.,1.)+s(0.,-1.))*2.+s(-1.,1.)+s(1.,1.)+s(-1.,-1.)+s(1.,-1.))/16.,1.);}`;
 
-/** Adds the glow, rolls off highlights without changing their hue, and dithers so gradients show no bands. */
+/** Adds the glow, rolls off highlights towards a white with some lavender in it, and dithers so gradients show no bands. */
 const last = /* glsl */ `
 varying vec2 vUv;uniform sampler2D uMap;uniform sampler2D uGlow;uniform float uStrength;
 float n(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 void main(){
   vec3 c=texture2D(uMap,vUv).rgb+texture2D(uGlow,vUv).rgb*uStrength;
   float m=max(c.r,max(c.g,c.b)),k=m<.8?m:.8+.2*(1.-exp(-(m-.8)/.2));
-  c=mix(c*k/max(m,1e-4),vec3(k),clamp((m-1.1)*.42,0.,1.)*.85);
+  c=mix(c*k/max(m,1e-4),k*vec3(.9,.75,1.),clamp((m-1.1)*.42,0.,1.)*.9);
   c=mix(c*12.92,1.055*pow(max(c,1e-5),vec3(1./2.4))-.055,step(.0031308,c));
   gl_FragColor=vec4(c+(n(gl_FragCoord.xy)-.5)/255.,1.);
 }`;

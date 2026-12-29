@@ -72,14 +72,13 @@ export function ContactPage() {
   };
 
   return (
-    <section className="wrap min-h-svh pb-[66svh] pt-32 lg:pb-40 lg:pt-36">
-      <div className="veil">
+    <section className="side [--open:8svh]" data-shot>
+      <div className="wrap min-h-svh pt-32 lg:pb-40 lg:pt-36">
         <Title className="title-long">Let's Connect</Title>
         <p className="lead mt-6 max-w-xl">
           I'm looking for software, AI/ML, data, business intelligence and business analyst roles. If you're hiring, I'd like to hear
           from you.
         </p>
-      </div>
 
       <div className="mt-10 lg:max-w-[600px]" data-solid>
         <div className="panel">
@@ -138,6 +137,7 @@ export function ContactPage() {
             <dd className="font-semibold">Tucson, Arizona</dd>
           </div>
         </dl>
+      </div>
       </div>
     </section>
   );
