@@ -95,10 +95,10 @@ function home(): PlacePlan {
     valley: 0.85,
     shots: [
       { at: [0, 19, -40], distance: 150, pitch: 0.02, heading: 0, shift: 0, build: 0.36 },
-      { at: [x + 2, front(0.5) - 1, z], distance: 106, pitch: 0.1, heading: -0.5, shift: 0.25, build: 0.5 },
-      { at: [x + 2, front(0.68) - 1, z], distance: 96, pitch: 0.16, heading: -0.14, shift: 0.22, build: 0.68 },
-      { at: [x - 4, front(0.84) - 2, z], distance: 112, pitch: 0.26, heading: 0.26, shift: 0.1, build: 0.84 },
-      { at: [x + 2, high - 6, z], distance: 92, pitch: 0.02, heading: 0.46, shift: 0.22, build: 0.96 },
+      { at: [x, front(0.5) - 4, z], distance: 112, pitch: 0.1, heading: -0.4, shift: 0.4, build: 0.5 },
+      { at: [x, front(0.62) - 4, z], distance: 110, pitch: 0.14, heading: -0.16, shift: 0.41, build: 0.62 },
+      { at: [x, front(0.84) - 6, z], distance: 112, pitch: 0.18, heading: 0.12, shift: 0.41, build: 0.84 },
+      { at: [x, high - 12, z], distance: 110, pitch: 0.06, heading: 0.34, shift: 0.41, build: 0.96 },
       { at: [x * 0.5, 44, z], distance: 176, pitch: 0.09, heading: 0.1, shift: 0, build: 1 },
     ],
     hits: [[x, high + 12, z]],
@@ -135,29 +135,15 @@ function projects(): PlacePlan {
     { bricks: deck, land: deck.map((_, k) => 6 + k * 0.12 + (k > 7 ? 3.4 : 0)), lines: link, done: 12 },
   ]);
   const tops = [38, 41, 44, 40];
-  const start = 0.3;
-  const shot = (i: number, heading: number): Shot => ({
-    at: [spots[i][0], 17, spots[i][1]],
-    distance: 96,
-    pitch: 0.13,
-    heading,
-    shift: 0.21,
-    build: spots.map((_, k) => (k <= i ? 1 : start)),
-    focus: i,
-  });
   return {
     landmarks: [bars, pages, five, twins],
     around: rows(2, [-4, -5], [9, -2], [], (_i, j, r) => 3 + r * 7 - j * 0.7),
     crews: [house(-2, -1, 7, 2), house(6, -1, 7, 3)],
     valley: 0.25,
-    solo: true,
     shots: [
-      { at: [52, 14, -10], distance: 142, pitch: 0.12, heading: -0.38, shift: 0.16, build: [0.62, start, start, start] },
-      shot(0, -0.4),
-      shot(1, -0.14),
-      shot(2, 0.12),
-      shot(3, 0.36),
-      { at: [57, 20, -8], distance: 150, pitch: 0.2, heading: 0.1, shift: 0, build: 1 },
+      { at: [52, 12, -10], distance: 142, pitch: 0.12, heading: -0.38, shift: 0.16, build: [0.66, 0.5, 0.42, 0.3] },
+      { at: [57, 20, -8], distance: 124, pitch: 0.14, heading: -0.12, shift: 0, build: [1, 0.9, 0.8, 0.7] },
+      { at: [57, 22, -8], distance: 120, pitch: 0.1, heading: 0.14, shift: 0, build: 1 },
       { at: [57, 30, -8], distance: 170, pitch: 0.06, heading: -0.12, shift: 0, build: 1 },
     ],
     hits: spots.map(([x, z], i) => [x, tops[i], z]),
@@ -176,9 +162,9 @@ function experience(): PlacePlan {
     valley: 0.3,
     solo: true,
     shots: [
-      { at: [0, 20, 0], distance: 112, pitch: 0.1, heading: -0.55, shift: 0.18, build: 0.16 },
-      ...tiers.map((_, i): Shot => ({ at: [0, middle(i) + 4, 0], distance: 84 - i * 2, pitch: 0.2 - i * 0.03, heading: -0.42 + i * 0.22, shift: 0.21, build: (i + 1.15) / 5.4, focus: i })),
-      { at: [0, 30, 0], distance: 130, pitch: 0.08, heading: 0.5, shift: 0.2, build: 1 },
+      { at: [0, 20, 0], distance: 118, pitch: 0.1, heading: -0.55, shift: 0.33, build: 0.16 },
+      ...tiers.map((_, i): Shot => ({ at: [0, middle(i) + 2, 0], distance: 100 - i * 3, pitch: 0.2 - i * 0.03, heading: -0.42 + i * 0.22, shift: 0.37, build: (i + 1.15) / 5.4, focus: i })),
+      { at: [0, 28, 0], distance: 126, pitch: 0.08, heading: 0.5, shift: 0.36, build: 1 },
       { at: [0, 34, 0], distance: 158, pitch: 0.05, heading: 0.2, shift: 0, build: 1 },
     ],
     hits: tiers.map(() => [0, roof(tiers) + 12, 0]),
@@ -327,8 +313,8 @@ function resume(): PlacePlan {
     solo: true,
     always: 2,
     shots: [
-      { at: [0, 14, 0], distance: 92, pitch: 0.08, heading: -0.34, shift: 0.21, build: 1 },
-      { at: [0, 22, 0], distance: 120, pitch: 0.05, heading: -0.1, shift: 0, build: 1 },
+      { at: [0, 10, 0], distance: 92, pitch: 0.08, heading: -0.34, shift: 0.22, build: 1, narrow: { at: [0, 14, 0] } },
+      { at: [0, 16, 0], distance: 118, pitch: 0.05, heading: -0.3, shift: 0.38, build: 1 },
       { at: [0, 28, 0], distance: 150, pitch: 0.03, heading: 0.1, shift: 0, build: 1 },
     ],
   };

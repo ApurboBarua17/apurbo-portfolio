@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react';
 import { Picture } from '../components/Picture';
-import { ProjectStack } from '../components/ProjectStack';
-import { Heading, LitText, Rise, Rule } from '../components/Reveal';
+import { ProjectGrid } from '../components/ProjectGrid';
+import { Heading, LitText } from '../components/Reveal';
 import { Title } from '../components/Title';
 import { availability, certificates, summary } from '../data/profile';
+import { featuredProjects } from '../data/projects';
 import { assetPath } from '../utils/assetPath';
 
 const current = [
@@ -55,87 +56,63 @@ export function HomePage() {
         </p>
       </section>
 
-      <section className="side" data-shot>
-        <div className="wrap flex min-h-svh pt-24 lg:items-center lg:py-28">
-          <div className="grid items-center gap-8 md:grid-cols-[230px_1fr] md:gap-12 lg:max-w-[760px]">
-            <Rise>
-              <Picture src={assetPath('apurbo.webp')} alt="Apurbo Barua" width={1060} height={1325} frame="portrait aspect-[4/5] w-[190px] rounded-xl md:w-full" className="object-cover" />
-            </Rise>
-            <div>
-              <LitText className="summary">{summary}</LitText>
-              <Rise className="mt-5">
-                <p className="text-lg text-dim">
-                  {availability.headline}. {availability.detail}
-                </p>
-              </Rise>
-            </div>
+      <section className="wrap part" data-shot>
+        <div className="grid items-center gap-8 md:grid-cols-[230px_1fr] md:gap-12 lg:grid-cols-[290px_1fr] lg:gap-16">
+          <Picture src={assetPath('apurbo.webp')} alt="Apurbo Barua" width={1060} height={1325} frame="portrait aspect-[4/5] w-[190px] rounded-xl md:w-full" className="object-cover" />
+          <div>
+            <LitText className="summary">{summary}</LitText>
+            <p className="mt-6 text-lg text-dim">
+              {availability.headline}. {availability.detail}
+            </p>
           </div>
         </div>
       </section>
 
-      <section className="side" data-shot>
-        <div className="wrap flex min-h-svh pt-24 lg:items-center lg:py-28">
-          <div className="w-full lg:max-w-[620px]">
-            <Heading>What I'm Doing Now</Heading>
-            <ul className="mt-9">
-              {current.map((item, i) => (
-                <li key={item.title}>
-                  <Rule wait={i * 0.12} />
-                  <Rise className="py-6" wait={i * 0.08}>
-                    <h3 className="subheading">{item.title}</h3>
-                    <p className="mt-2 max-w-[34rem] text-dim">{item.text}</p>
-                    <Link to={item.to} className="link mt-3">
-                      {item.link}
-                    </Link>
-                  </Rise>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+      <section className="wrap part" data-shot>
+        <Heading>What I'm Doing Now</Heading>
+        <ul className="mt-8 grid gap-5 lg:grid-cols-3 lg:gap-6">
+          {current.map((item) => (
+            <li key={item.title} className="panel flex flex-col">
+              <h3 className="subheading">{item.title}</h3>
+              <p className="mb-5 mt-3 text-dim">{item.text}</p>
+              <Link to={item.to} className="link mt-auto self-start">
+                {item.link}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="relative" data-shot>
-        <div className="wrap py-28 md:py-36">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-            <Heading>Featured Projects</Heading>
-            <Link to="/portfolio" className="button button-quiet">
-              See More Projects
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-          </div>
-          <ProjectStack />
+      <section className="wrap part" data-shot>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
+          <Heading>Featured Projects</Heading>
+          <Link to="/portfolio" className="button-quiet">
+            See More Projects
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
         </div>
+        <ProjectGrid projects={featuredProjects} big />
       </section>
 
-      <section className="side" data-shot>
-        <div className="wrap flex min-h-svh pt-24 lg:items-center lg:py-28">
-          <div className="w-full lg:max-w-[620px]">
-            <Heading>Professional Certificates</Heading>
-            <p className="lead mt-4 text-dim">Courses and specializations completed on Coursera</p>
-            <ul className="mt-9">
-              {certificates.map((cert, i) => (
-                <li key={cert.credentialId}>
-                  <Rule wait={i * 0.12} />
-                  <Rise className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 py-6" wait={i * 0.08}>
-                    <div>
-                      <h3 className="subheading">{cert.title}</h3>
-                      <p className="mt-1.5">{cert.issuer}</p>
-                      <p className="text-dim">
-                        {cert.kind}, {cert.date}
-                      </p>
-                      <p className="text-dim">Credential ID: {cert.credentialId}</p>
-                    </div>
-                    <a href={cert.link} target="_blank" rel="noopener noreferrer" className="link">
-                      Verify on Coursera
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </a>
-                  </Rise>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+      <section className="wrap part" data-shot>
+        <Heading>Professional Certificates</Heading>
+        <p className="mt-3 text-lg text-dim">Courses and specializations completed on Coursera</p>
+        <ul className="mt-8 grid gap-5 lg:grid-cols-3 lg:gap-6">
+          {certificates.map((cert) => (
+            <li key={cert.credentialId} className="panel flex flex-col">
+              <h3 className="subheading">{cert.title}</h3>
+              <p className="mt-3">{cert.issuer}</p>
+              <p className="text-dim">
+                {cert.kind}, {cert.date}
+              </p>
+              <p className="mb-5 text-dim">Credential ID: {cert.credentialId}</p>
+              <a href={cert.link} target="_blank" rel="noopener noreferrer" className="link mt-auto self-start" aria-label={`Verify on Coursera, ${cert.title}`}>
+                Verify on Coursera
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

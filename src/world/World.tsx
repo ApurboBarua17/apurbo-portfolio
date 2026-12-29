@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCalm } from '../hooks/useCalm';
+import { useScroll } from '../hooks/useScroll';
 import { assetPath } from '../utils/assetPath';
 import { SKY, paintings } from './paintings';
 import { world } from './world';
@@ -33,7 +34,7 @@ function Stills() {
 export function World() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<'sky' | 'live' | 'still'>('sky');
-  const calm = useReducedMotion();
+  const calm = useCalm();
 
   useEffect(() => {
     let engine: { dispose(): void } | null = null;
@@ -46,7 +47,7 @@ export function World() {
         if (gone || !canvas.current) return;
         const next = new Engine(canvas.current, context, {
           paintings,
-          calm: !!calm,
+          calm,
           tooSlow: () => {
             world.connect(null);
             next.dispose();
@@ -76,64 +77,25 @@ export function World() {
 
   // The sections marked `data-shot` have one camera shot each, in the same order. The camera rests while a section
   // fills the middle of the window and moves between two of them. The construction follows the page all the way.
-  useEffect(() => {
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      const height = window.innerHeight;
-      const middle = height / 2;
-      const marks = Array.from(document.querySelectorAll('[data-shot]'), (el) => {
-        const box = el.getBoundingClientRect();
-        const reach = Math.min(box.height, height) / 2;
-        return { from: box.top + reach, to: box.bottom - reach };
-      });
-      const next = marks.findIndex((m) => m.from > middle);
-      if (next === 0 || !marks.length) return world.scroll(0, 0);
-      const n = (next < 0 ? marks.length : next) - 1;
-      const way = (from: number) => (next < 0 ? 0 : Math.min(1, Math.max(0, (middle - from) / Math.max(1, marks[next].from - from))));
-      world.scroll(n + way(marks[n].to), n + way(marks[n].from));
-    };
-    const queue = () => {
-      if (!frame) frame = requestAnimationFrame(read);
-    };
-    queue();
-    const observer = new ResizeObserver(queue);
-    observer.observe(document.body);
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      window.removeEventListener('scroll', queue);
-      window.removeEventListener('resize', queue);
-    };
+  const read = useCallback(() => {
+    const { innerHeight: height, scrollY } = window;
+    // The middle of the window never gets closer than this to the top and the end of the page.
+    const start = height / 2;
+    const end = Math.max(start, document.documentElement.scrollHeight - height / 2);
+    const inside = (y: number) => Math.min(end, Math.max(start, y + scrollY));
+    const middle = inside(height / 2);
+    const marks = Array.from(document.querySelectorAll('[data-shot]'), (el) => {
+      const box = el.getBoundingClientRect();
+      const reach = Math.min(box.height, height) / 2;
+      return { from: inside(box.top + reach), to: inside(box.bottom - reach) };
+    });
+    const next = marks.findIndex((m) => m.from > middle);
+    const n = (next < 0 ? marks.length : next) - 1;
+    if (n < 0) return world.scroll(0, 0);
+    const way = (from: number) => (next < 0 ? 0 : Math.min(1, Math.max(0, (middle - from) / Math.max(1, marks[next].from - from))));
+    world.scroll(n + way(marks[n].to), n + way(marks[n].from));
   }, []);
-
-  // Nothing is drawn while solid sections cover the whole window.
-  useEffect(() => {
-    let frame = 0;
-    const check = () => {
-      frame = 0;
-      const height = window.innerHeight;
-      let covered = 0;
-      document.querySelectorAll('[data-cover]').forEach((el) => {
-        const box = el.getBoundingClientRect();
-        covered += Math.max(0, Math.min(height, box.bottom) - Math.max(0, box.top));
-      });
-      world.hide(covered >= height - 1);
-    };
-    const queue = () => {
-      if (!frame) frame = requestAnimationFrame(check);
-    };
-    queue();
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', queue);
-      window.removeEventListener('resize', queue);
-    };
-  }, [mode]);
+  useScroll(read);
 
   // A click on the sky calls down lightning there.
   useEffect(() => {

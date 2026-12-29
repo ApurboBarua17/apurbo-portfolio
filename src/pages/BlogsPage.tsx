@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import { Ground } from '../components/Ground';
+import { Modal } from '../components/Modal';
+import { PageHead } from '../components/PageHead';
 import { Picture } from '../components/Picture';
-import { Title } from '../components/Title';
 import { journal, type JournalEntry } from '../data/journal';
 
 const day = (date: string) => {
@@ -15,58 +14,58 @@ const counts = new Map<string, number>();
 journal.forEach((entry) => entry.tags.forEach((t) => counts.set(t, (counts.get(t) ?? 0) + 1)));
 const tags = ['All', ...[...counts].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).map(([t]) => t)];
 
-function Lightbox({ entries, index, onMove, onClose }: { entries: JournalEntry[]; index: number; onMove: (to: number) => void; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const entry = entries[index];
-  const go = (by: number) => onMove((index + by + entries.length) % entries.length);
+/** Space between two photos. */
+const GAP = 14;
 
+/**
+ * Splits the photos into rows that all fill the width and are about as tall as `goal`.
+ * Of all ways to do that, it takes the one whose rows are closest to that height.
+ */
+function rowsOf(photos: JournalEntry[], width: number, goal: number) {
+  const best = [{ cost: 0, from: 0 }];
+  for (let to = 1; to <= photos.length; to++) {
+    best[to] = { cost: Infinity, from: 0 };
+    let long = 0;
+    for (let from = to - 1; from >= 0; from--) {
+      long += photos[from].width / photos[from].height;
+      const high = (width - GAP * (to - from - 1)) / long;
+      const cost = best[from].cost + Math.log(high / goal) ** 2;
+      if (cost < best[to].cost) best[to] = { cost, from };
+    }
+  }
+  const rows: number[][] = [];
+  for (let to = photos.length; to > 0; to = best[to].from) rows.unshift(Array.from({ length: to - best[to].from }, (_, i) => best[to].from + i));
+  return rows;
+}
+
+function Photos({ entries, onOpen }: { entries: JournalEntry[]; onOpen: (index: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(() => Math.min(1200, window.innerWidth - (window.innerWidth < 768 ? 40 : 80)));
   useEffect(() => {
-    ref.current?.showModal();
-    document.documentElement.style.overflow = 'hidden';
-    return () => {
-      document.documentElement.style.overflow = '';
-    };
+    const observer = new ResizeObserver(([box]) => setWidth(Math.round(box.contentRect.width)));
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
   }, []);
+  const goal = Math.min(300, Math.max(230, width / 4));
 
   return (
-    <dialog
-      ref={ref}
-      className="lightbox"
-      aria-label={entry.title}
-      onClose={onClose}
-      onClick={(e) => e.target === ref.current && ref.current?.close()}
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowRight') go(1);
-        if (e.key === 'ArrowLeft') go(-1);
-      }}
-    >
-      <div className="grid md:grid-cols-[1.5fr_1fr]">
-        <div className="relative h-[46dvh] bg-deep md:h-[min(82dvh,820px)]">
-          {/* The small version is already loaded, so it holds the place until the sharp one arrives. */}
-          <img src={entry.image} alt="" className="absolute inset-0 h-full w-full object-contain" />
-          <img key={entry.id} src={entry.image.replace('journal/', 'journal/large/')} alt={entry.title} className="relative h-full w-full object-contain" />
-        </div>
-        <div className="flex flex-col p-6 md:p-8">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex gap-2">
-              <button type="button" className="icon-button" aria-label="Previous photo" onClick={() => go(-1)}>
-                <ArrowLeft size={18} aria-hidden="true" />
+    <div ref={ref} className="grid" style={{ gap: GAP }}>
+      {rowsOf(entries, width, goal).map((row) => {
+        const ratios = row.map((i) => entries[i].width / entries[i].height);
+        // A few photos on their own stay at a normal size.
+        const most = ratios.reduce((sum, r) => sum + r, 0) * goal * 1.6 + GAP * (row.length - 1);
+        return (
+          <div key={entries[row[0]].id} className="flex" style={{ gap: GAP, maxWidth: most }}>
+            {row.map((i, k) => (
+              <button key={entries[i].id} type="button" className="photo" style={{ flex: `${ratios[k]} 1 0` }} onClick={() => onOpen(i)}>
+                <Picture src={entries[i].image} alt="" loading="lazy" width={entries[i].width} height={entries[i].height} frame="w-full" className="!h-auto" />
+                <span className="photo-label">{entries[i].title}</span>
               </button>
-              <button type="button" className="icon-button" aria-label="Next photo" onClick={() => go(1)}>
-                <ArrowRight size={18} aria-hidden="true" />
-              </button>
-            </div>
-            <button type="button" className="icon-button" aria-label="Close" onClick={() => ref.current?.close()}>
-              <X size={18} aria-hidden="true" />
-            </button>
+            ))}
           </div>
-          <h2 className="panel-title mt-6">{entry.title}</h2>
-          <p className="mt-2 text-dim">{day(entry.date)}</p>
-          <p className="mt-5 leading-relaxed">{entry.excerpt}</p>
-          <p className="mt-5 text-[0.9375rem] text-dim">{entry.tags.join(', ')}</p>
-        </div>
-      </div>
-    </dialog>
+        );
+      })}
+    </div>
   );
 }
 
@@ -74,47 +73,48 @@ export function BlogsPage() {
   const [tag, setTag] = useState('All');
   const [open, setOpen] = useState<number | null>(null);
   const shown = useMemo(() => journal.filter((e) => tag === 'All' || e.tags.includes(tag)), [tag]);
+  const entry = open === null ? null : shown[open];
 
   return (
     <>
-      <section className="side" data-shot>
-        <div className="wrap flex min-h-svh flex-col pt-32 lg:justify-center lg:pb-24">
-          <Title>Journal</Title>
-          <p className="lead mt-6 max-w-md">Photos and short notes from trips, campus life and milestones.</p>
-        </div>
-      </section>
+      <PageHead title="Journal" lead="Photos and short notes from trips, campus life and milestones." />
 
-      <Ground className="pb-24 pt-10 md:pb-32">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tag">
-          {tags.map((t) => (
-            <button key={t} type="button" className="pill" aria-pressed={tag === t} onClick={() => setTag(t)}>
-              {t}
-            </button>
-          ))}
-          <p className="ml-auto" role="status">
+      <section className="wrap veil" data-shot data-solid>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+          <div className="pills" role="group" aria-label="Tag">
+            {tags.map((t) => (
+              <button key={t} type="button" className="pill" aria-pressed={tag === t} onClick={() => setTag(t)}>
+                {t}
+              </button>
+            ))}
+          </div>
+          <p role="status">
             {shown.length} of {journal.length} photos
           </p>
         </div>
-        <div className="photos mt-8">
-          {shown.map((entry, i) => {
-            const ratio = entry.width / entry.height;
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                className="photo"
-                style={{ flex: `${ratio} 1 calc(${ratio} * clamp(190px, 24vw, 310px))`, maxWidth: `calc(${ratio} * 460px)` }}
-                onClick={() => setOpen(i)}
-              >
-                <Picture src={entry.image} alt="" loading="lazy" width={entry.width} height={entry.height} frame="w-full" className="!h-auto" />
-                <span className="photo-label">{entry.title}</span>
-              </button>
-            );
-          })}
-        </div>
-      </Ground>
+        <Photos entries={shown} onOpen={setOpen} />
+      </section>
 
-      {open !== null && <Lightbox entries={shown} index={open} onMove={setOpen} onClose={() => setOpen(null)} />}
+      {entry && (
+        <Modal
+          label={entry.title}
+          item="photo"
+          onStep={(by) => setOpen((open! + by + shown.length) % shown.length)}
+          onClose={() => setOpen(null)}
+          picture={
+            <div className="relative h-[46dvh] bg-deep md:h-[min(82dvh,820px)]">
+              {/* The small version is already loaded, so it holds the place until the sharp one arrives. */}
+              <img src={entry.image} alt="" className="absolute inset-0 h-full w-full object-contain" />
+              <img key={entry.id} src={entry.image.replace('journal/', 'journal/large/')} alt={entry.title} className="relative h-full w-full object-contain" />
+            </div>
+          }
+        >
+          <h2 className="panel-title">{entry.title}</h2>
+          <p className="mt-2 text-dim">{day(entry.date)}</p>
+          <p className="mt-5 leading-relaxed">{entry.excerpt}</p>
+          <p className="mt-5 text-[0.9375rem] text-dim">{entry.tags.join(', ')}</p>
+        </Modal>
+      )}
     </>
   );
 }

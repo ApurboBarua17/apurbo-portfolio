@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion, useScroll } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { nav } from '../data/nav';
+import { useScroll } from '../hooks/useScroll';
 
 /** The name beside a brick made of hairlines. */
 const Name = () => (
@@ -16,30 +16,48 @@ const Name = () => (
 
 export function Header() {
   const { pathname } = useLocation();
-  const { scrollYProgress } = useScroll();
   const menu = useRef<HTMLDialogElement>(null);
+  const progress = useRef<HTMLElement>(null);
+  const line = useRef<HTMLElement>(null);
   const close = () => menu.current?.close();
   useEffect(close, [pathname]);
+
+  const read = useCallback(() => {
+    const rest = document.documentElement.scrollHeight - window.innerHeight;
+    progress.current!.style.transform = `scaleX(${rest > 0 ? Math.min(1, window.scrollY / rest) : 0})`;
+  }, []);
+  useScroll(read);
+
+  // One line for all tabs: it slides over when the page changes.
+  useLayoutEffect(() => {
+    const place = () => {
+      const tab = line.current!.parentElement!.querySelector<HTMLElement>('[aria-current] span');
+      if (!tab) return;
+      line.current!.style.left = `${tab.offsetLeft}px`;
+      line.current!.style.width = `${tab.offsetWidth}px`;
+    };
+    place();
+    document.fonts.ready.then(place);
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [pathname]);
 
   return (
     <header className="topbar" data-solid>
       <Name />
-      <nav className="hidden lg:flex" aria-label="Main">
-        {nav.map((item) => {
-          const active = item.path === pathname;
-          return (
-            <Link key={item.path} to={item.path} aria-current={active ? 'page' : undefined} className="tab">
-              <span>{item.label}</span>
-              {active && <motion.i layoutId="tab" aria-hidden="true" className="tab-line" transition={{ type: 'spring', stiffness: 340, damping: 34 }} />}
-            </Link>
-          );
-        })}
+      <nav className="relative hidden lg:flex" aria-label="Main">
+        {nav.map((item) => (
+          <Link key={item.path} to={item.path} aria-current={item.path === pathname ? 'page' : undefined} className="tab">
+            <span>{item.label}</span>
+          </Link>
+        ))}
+        <i ref={line} aria-hidden="true" className="tab-line" />
       </nav>
       <button type="button" className="tab gap-2 lg:hidden" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
         <Menu size={20} aria-hidden="true" />
         <span>Menu</span>
       </button>
-      <motion.i aria-hidden="true" className="progress" style={{ scaleX: scrollYProgress }} />
+      <i ref={progress} aria-hidden="true" className="progress" />
 
       <dialog ref={menu} className="menu" aria-label="Menu">
         <div className="flex h-[60px] items-center justify-between pl-4 pr-2">

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Heading, Rise, Rule } from '../components/Reveal';
 import { Title } from '../components/Title';
 import { world } from '../world/world';
 
@@ -59,55 +58,42 @@ const awards = [
 ];
 
 export function SkillsPage() {
-  const [open, setOpen] = useState(0);
-  useEffect(() => world.focus(open), [open]);
+  // Pointing at a row slides its floor out of the tower.
+  const [row, setRow] = useState(0);
+  useEffect(() => world.focus(row), [row]);
 
   return (
     <>
-      <section className="side side-top" data-shot>
-        <div className="wrap flex min-h-svh flex-col pt-32 max-lg:!pb-20 lg:justify-center lg:pb-20 lg:pt-28">
+      <section className="side" data-shot>
+        <div className="wrap pt-28 lg:pt-32">
           <Title className="title-long">Skills</Title>
-          <p className="lead mt-4 max-w-lg">Languages, frameworks and tools I have used in jobs, research, coursework and projects.</p>
-          <div className="panel mt-8 w-full !py-2 max-lg:mt-[52svh] lg:max-w-[min(590px,46vw)] lg:!px-6" data-solid>
-            {skillCategories.map((group, i) => {
-              const active = open === i;
-              return (
-                <div key={group.title} className="border-b border-line last:border-b-0">
-                  <h2>
-                    <button type="button" id={`skill-${i}`} aria-expanded={active} aria-controls={`skills-${i}`} className="skill-row" onClick={() => setOpen(i)}>
-                      <i className="seam" aria-hidden="true" />
-                      {group.title}
-                    </button>
-                  </h2>
-                  <div id={`skills-${i}`} role="region" aria-labelledby={`skill-${i}`} className={`skill-body ${active ? 'is-open' : ''}`}>
-                    <p className="overflow-hidden">
-                      <span className="block pb-5 pl-[46px] leading-relaxed md:text-lg">{group.skills.join(', ')}</span>
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <p className="lead mt-3 lg:max-w-[min(770px,58vw)]">Languages, frameworks and tools from jobs, research, coursework and projects.</p>
+          <dl className="panel mt-7 !py-2 max-lg:mt-[34svh] lg:max-w-[min(770px,58vw)]" data-solid>
+            {skillCategories.map((group, i) => (
+              <div key={group.title} className={`skill ${row === i ? 'is-on' : ''}`} onPointerEnter={() => setRow(i)}>
+                <dt>
+                  <i className="seam" aria-hidden="true" />
+                  {group.title}
+                </dt>
+                <dd>{group.skills.join(', ')}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      <section className="side" data-shot>
-        <div className="wrap flex min-h-svh pt-24 lg:items-center lg:py-28">
-          <div className="w-full lg:max-w-[620px]">
-            <Heading>Academic Honors</Heading>
-            <p className="lead mt-4 text-dim">Received during my undergraduate degree at the University of Arizona</p>
-            <ul className="mt-9">
-              {awards.map((award, i) => (
-                <li key={award.title}>
-                  <Rule wait={i * 0.1} />
-                  <Rise className="py-5" wait={i * 0.06}>
-                    <h3 className="subheading">{award.title}</h3>
-                    <p className="mt-1 text-dim">{award.description}</p>
-                  </Rise>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <section className="wrap part" data-shot>
+        <div className="panel" data-solid>
+          <h2 className="panel-title">Academic Honors</h2>
+          <p className="mt-2 text-dim">Received during my undergraduate degree at the University of Arizona</p>
+          <ul className="mt-7 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-5">
+            {awards.map((award) => (
+              <li key={award.title}>
+                <h3 className="font-semibold">{award.title}</h3>
+                <p className="mt-1 text-dim">{award.description}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </>

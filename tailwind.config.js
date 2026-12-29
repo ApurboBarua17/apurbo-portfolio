@@ -2,11 +2,11 @@
 export default {
   darkMode: ['class'],
   content: [
-    './pages/**/*.{ts,tsx}',
-    './components/**/*.{ts,tsx}',
-    './app/**/*.{ts,tsx}',
-    './src/**/*.{ts,tsx}',
     './index.html',
+    './src/**/*.{ts,tsx}',
+    // No page uses these yet. Their classes would triple the size of the stylesheet. Remove a line to use one.
+    '!./src/components/ui/**',
+    '!./src/components/figma/**',
   ],
   prefix: '',
   theme: {

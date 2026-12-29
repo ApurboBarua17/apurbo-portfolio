@@ -1,9 +1,16 @@
 // Facts that appear on more than one page. Change them here, not in the pages.
+import { assetPath } from '../utils/assetPath';
 
 export const links = {
   email: 'apurboctgs11@gmail.com',
   linkedin: 'https://www.linkedin.com/in/apurbo-barua17/',
   github: 'https://github.com/ApurboBarua17',
+};
+
+// The files are in /public.
+export const resumes = {
+  swe: { label: 'Software Engineering', file: assetPath('RESUME_APURBO_SWE_GRAD.pdf'), saveAs: 'Apurbo_Barua_SWE_Resume.pdf' },
+  mis: { label: 'Data & MIS', file: assetPath('RESUME_APURBO_MIS_GRAD.pdf'), saveAs: 'Apurbo_Barua_MIS_Resume.pdf' },
 };
 
 export const availability = {

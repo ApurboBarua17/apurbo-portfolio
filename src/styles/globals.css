@@ -126,9 +126,20 @@
     margin: -0.18em -0.06em;
     padding: 0.18em 0.06em;
   }
-  .letter {
+  .letter,
+  .word {
     display: inline-block;
     animation: rise 0.95s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .word {
+    animation-duration: 0.6s;
+  }
+  /* Words light up one after another. The paragraph knows how far it has been read, each word where it stands in it. */
+  .lit span {
+    opacity: clamp(0.24, 0.24 + (var(--read, 0) - var(--at)) * 5.4, 1);
+  }
+  .fresh {
+    animation: appear 0.4s backwards;
   }
 
   /* ---- controls ---- */
@@ -178,9 +189,14 @@
     @apply text-ink;
     animation: redraw 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  /* On phones the pills stay in one row that scrolls sideways. */
+  .pills {
+    @apply flex flex-wrap gap-2 max-sm:-mx-5 max-sm:w-[calc(100%+2.5rem)] max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-5;
+    scrollbar-width: none;
+  }
   .pill {
-    @apply min-h-[42px] rounded-lg px-4 text-[0.9375rem] font-medium text-dim;
-    background: rgb(9 4 17 / 0.72);
+    @apply min-h-[42px] shrink-0 whitespace-nowrap rounded-lg px-4 text-[0.9375rem] font-medium text-dim;
+    background: rgb(9 4 17 / 0.88);
     box-shadow: inset 0 0 0 1px rgb(205 158 255 / 0.22);
     transition: box-shadow 0.2s, color 0.2s, background 0.2s;
   }
@@ -190,12 +206,12 @@
   }
   .pill[aria-pressed='true'] {
     @apply font-semibold text-ink;
-    background: rgb(58 18 108 / 0.72);
+    background: rgb(50 16 94 / 0.9);
     box-shadow: inset 0 0 0 1px #cd9eff, 0 0 18px rgb(160 53 255 / 0.45);
   }
   .field {
     @apply w-full rounded-lg px-4 py-3 text-ink placeholder:text-dim;
-    background: rgb(3 1 7 / 0.72);
+    background: rgb(3 1 7 / 0.88);
     box-shadow: inset 0 0 0 1px rgb(205 158 255 / 0.26);
     transition: box-shadow 0.2s;
   }
@@ -243,69 +259,90 @@
     transform: scale(1.035);
   }
 
-  /* Text in front of the city. On small screens it stands at the top and the city shows in the open part below it,
-     on wide ones it stands on the left and the city goes on at the right. */
+  /* ---- layout ---- */
+  /* The parts of a page stand this far apart. */
+  .part {
+    margin-top: clamp(4.5rem, 7vw, 6.5rem);
+  }
+  /* The top of a page. The city shows beside the title on wide screens and below it on small ones. */
+  .head {
+    @apply relative pb-[34svh] pt-28;
+  }
+  /* Text on the left, city on the right: the left side is darker. */
   .side {
     @apply relative isolate;
-    --open: 50svh;
-  }
-  @media (max-width: 1023.9px) {
-    .side > .wrap {
-      padding-bottom: calc(var(--open) + 2rem);
-    }
   }
   .side::before {
     content: '';
-    @apply pointer-events-none absolute inset-x-0 -z-10;
-    inset-block: 0 calc(var(--open) - 14svh);
+    @apply pointer-events-none absolute inset-x-0 top-0 -z-10 h-[62svh];
     background: rgb(5 2 10 / 0.8);
-    mask: linear-gradient(transparent, #000 12svh, #000 calc(100% - 24svh), transparent);
-    -webkit-mask: linear-gradient(transparent, #000 12svh, #000 calc(100% - 24svh), transparent);
+    mask: linear-gradient(transparent, #000 12svh, #000 38svh, transparent);
+    -webkit-mask: linear-gradient(transparent, #000 12svh, #000 38svh, transparent);
   }
-  .side-top::before {
-    inset-block: 0 auto;
-    height: 58svh;
+  /* Behind the cards the city is calm. It stays bright at both sides of them. */
+  .part,
+  .veil {
+    @apply relative isolate;
   }
-  /* A section that covers the city. It comes out of the dark and goes back into it. */
-  .floor {
-    @apply relative bg-ground;
+  .veil {
+    --rise: 3rem;
   }
-  .floor::before,
-  .floor::after {
+  .part::before,
+  .veil::before {
     content: '';
-    @apply pointer-events-none absolute inset-x-0 h-[26svh];
-  }
-  .floor::before {
-    bottom: 100%;
-    background: linear-gradient(transparent, #07030d);
-  }
-  .floor::after {
-    top: 100%;
-    background: linear-gradient(#07030d, transparent);
+    @apply pointer-events-none absolute left-1/2 -z-10 w-screen -translate-x-1/2;
+    inset-block: calc(-1 * var(--rise, 7rem)) -7rem;
+    background: linear-gradient(90deg, transparent, rgb(5 2 10 / 0.74) max(0px, 50% - 610px), rgb(5 2 10 / 0.74) min(100%, 50% + var(--reach, 610px)), transparent var(--clear, 100%));
+    mask: linear-gradient(transparent, #000 7rem, #000 calc(100% - 7rem), transparent);
+    -webkit-mask: linear-gradient(transparent, #000 7rem, #000 calc(100% - 7rem), transparent);
   }
 
-  /* A hairline that draws itself, with a hot tip. */
-  .rule {
-    @apply relative block h-px w-full overflow-hidden;
+  /* ---- timeline ---- */
+  .timeline {
+    @apply mx-auto grid max-w-[61rem];
   }
-  .rule::before {
+  .stop {
+    @apply relative isolate pb-7 last:pb-0;
+    /* The middle of the brick. */
+    --rail-x: 13.5px;
+    --rail-y: 11px;
+  }
+  /* The line to the next brick, and the light that has come down it. */
+  .stop:not(:last-child)::before,
+  .stop:not(:last-child)::after {
     content: '';
-    @apply absolute inset-0 bg-line;
-    transform: scaleX(var(--drawn, 0));
+    @apply absolute -z-10 h-full;
+    left: calc(var(--rail-x) - 0.5px);
+    top: var(--rail-y);
+    width: 1px;
+    background: rgb(205 158 255 / 0.28);
+  }
+  .stop:not(:last-child)::after {
+    left: calc(var(--rail-x) - 1px);
+    width: 2px;
+    background: #c078ff;
+    box-shadow: 0 0 12px 1px rgb(160 53 255 / 0.9);
+    transform: scaleY(var(--lit, 0));
     transform-origin: 0 0;
-    transition: transform 1.3s cubic-bezier(0.3, 0.7, 0.2, 1) var(--wait, 0s);
   }
-  .rule::after {
-    content: '';
-    @apply absolute inset-y-0 left-0 w-[34%] opacity-0;
-    background: linear-gradient(90deg, transparent, #a035ff 40%, #f3e4ff);
-    transform: translateX(-100%);
+  /* The end of the light is white-hot. */
+  .stop.is-now::after {
+    background: linear-gradient(#c078ff 70%, #fff);
   }
-  .rule.is-in {
-    --drawn: 1;
+  .when {
+    @apply mb-3 flex flex-wrap gap-x-4 pl-10;
   }
-  .rule.is-in::after {
-    animation: tip 1.3s cubic-bezier(0.3, 0.7, 0.2, 1) var(--wait, 0s);
+  .brick {
+    @apply absolute left-0 top-0 h-[22px] w-[27px];
+    fill: #0b0514;
+    stroke: rgb(205 158 255 / 0.55);
+    stroke-width: 1.25;
+    transition: fill 0.35s, stroke 0.35s, filter 0.35s;
+  }
+  .is-lit .brick {
+    fill: #a035ff;
+    stroke: #f0deff;
+    filter: drop-shadow(0 0 8px rgb(160 53 255 / 0.95));
   }
 
   /* ---- header ---- */
@@ -316,12 +353,12 @@
     box-shadow: inset 0 0 0 1px rgb(205 158 255 / 0.2), 0 18px 50px -14px rgb(0 0 0 / 0.8);
   }
   .progress {
-    @apply absolute inset-x-3 bottom-0 h-px origin-left;
+    @apply absolute inset-x-3 bottom-0 h-px origin-left scale-x-0;
     background: linear-gradient(90deg, rgb(160 53 255 / 0), #a035ff 60%, #f3e4ff);
     box-shadow: 0 0 12px rgb(160 53 255 / 0.9);
   }
   .tab {
-    @apply relative inline-flex h-[44px] items-center rounded-lg px-3.5 text-[0.9688rem] font-medium text-dim;
+    @apply inline-flex h-[44px] items-center rounded-lg px-3.5 text-[0.9688rem] font-medium text-dim;
     transition: color 0.2s;
   }
   .tab:hover,
@@ -329,7 +366,8 @@
     @apply text-ink;
   }
   .tab-line {
-    @apply absolute inset-x-3.5 bottom-[7px] h-[1.5px] rounded-full bg-[#dcb8ff];
+    @apply absolute bottom-[7px] h-[1.5px] rounded-full bg-[#dcb8ff];
+    transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1), width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     box-shadow: 0 0 10px 1px rgb(160 53 255 / 0.95), 0 0 22px 3px rgb(160 53 255 / 0.5);
   }
   .menu {
@@ -415,75 +453,58 @@
     box-shadow: inset 0 0 0 1px rgb(205 158 255 / 0.4);
   }
 
-  .sheet {
-    @apply p-4 md:p-6 lg:pl-12;
-    background: linear-gradient(rgb(18 8 33 / 0.98), rgb(8 3 15 / 0.99));
-  }
   /* White screenshots would glare on a dark page, so they are a little darker until you point at them. */
-  .sheet .picture img,
   .card .picture img {
-    filter: brightness(0.86);
+    filter: brightness(0.9);
     transition: opacity 0.5s, filter 0.5s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .sheet:hover .picture img,
   .card:hover .picture img {
     filter: none;
   }
   /* The end of every page: the city stays, only its feet sink into the dark. */
+  .finale {
+    @apply pt-[16svh];
+  }
   .finale::before {
     content: '';
     @apply pointer-events-none absolute inset-0;
-    background: linear-gradient(transparent 12%, rgb(5 2 10 / 0.8) 40%, rgb(5 2 10 / 0.95));
-  }
-  @media (min-width: 768px) {
-    .finale::before {
-      background: linear-gradient(transparent 26%, rgb(5 2 10 / 0.8) 58%, rgb(5 2 10 / 0.95));
-    }
+    background: linear-gradient(transparent, rgb(5 2 10 / 0.8) 20svh, rgb(5 2 10 / 0.95));
   }
 
   /* ---- skills ---- */
-  .skill-row {
-    @apply flex w-full items-center gap-4 py-3 text-left font-display text-xl text-dim lg:py-2.5;
-    font-weight: 420;
-    font-stretch: 112%;
-    letter-spacing: -0.015em;
+  .skill {
+    @apply grid gap-x-5 gap-y-1 border-b border-line py-3 last:border-b-0 sm:grid-cols-[232px_1fr];
+  }
+  .skill dt {
+    @apply flex items-center gap-3 self-start font-semibold;
+  }
+  .skill dd {
+    @apply text-dim max-sm:pl-9;
     transition: color 0.25s;
   }
-  .skill-row:hover,
-  .skill-row[aria-expanded='true'] {
+  .skill.is-on dd {
     @apply text-ink;
   }
   .seam {
-    @apply h-[18px] w-[30px] shrink-0 rounded-[3px];
+    @apply h-3.5 w-6 shrink-0 rounded-[3px];
     box-shadow: inset 0 0 0 1px rgb(205 158 255 / 0.4);
     transition: background 0.3s, box-shadow 0.3s;
   }
-  .skill-row:hover .seam {
-    box-shadow: inset 0 0 0 1px #cd9eff;
-  }
-  .skill-row[aria-expanded='true'] .seam {
+  .skill.is-on .seam {
     @apply bg-volt;
     box-shadow: inset 0 0 0 1px #f0deff, 0 0 20px rgb(160 53 255 / 0.9);
   }
-  .skill-body {
-    display: grid;
-    grid-template-rows: 0fr;
-    visibility: hidden;
-    transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.4s;
+
+  /* ---- contact ---- */
+  .way {
+    @apply flex items-center gap-4 py-3.5;
+    transition: color 0.2s;
   }
-  .skill-body.is-open {
-    grid-template-rows: 1fr;
-    visibility: visible;
+  a.way:hover {
+    @apply text-glow;
   }
 
   /* ---- journal ---- */
-  .photos {
-    @apply flex flex-wrap gap-3 md:gap-4;
-  }
-  .photos::after {
-    content: '';
-    flex: 1e6 1 0;
-  }
   .photo {
     @apply relative block overflow-hidden rounded-lg text-left;
     box-shadow: 0 0 0 1px rgb(205 158 255 / 0.2);
@@ -499,7 +520,7 @@
     transform: scale(1.035);
   }
   .photo-label {
-    @apply absolute inset-x-0 bottom-0 px-4 pb-3 pt-14 text-[0.9688rem] font-semibold leading-snug;
+    @apply absolute inset-x-0 bottom-0 break-words px-4 pb-3 pt-14 text-[0.9688rem] font-semibold leading-snug;
     background: linear-gradient(transparent, rgb(5 2 10 / 0.86));
   }
   .lightbox {
@@ -519,6 +540,19 @@
   .hush::before {
     inset: -4rem -9rem;
   }
+  /* The dates stand to the left of the line and stay in view while their card passes. */
+  .stop {
+    @apply grid grid-cols-[9.5rem_1fr] gap-x-16;
+    --rail-x: 11.5rem;
+    --rail-y: 3.1rem;
+  }
+  .when {
+    @apply sticky top-24 mb-0 block self-start pl-0 pt-9 text-right;
+  }
+  .brick {
+    left: calc(var(--rail-x) - 13.5px);
+    top: calc(var(--rail-y) - 11px);
+  }
 }
 
 @media (min-width: 1024px) {
@@ -533,12 +567,26 @@
   .world::before {
     background: linear-gradient(rgb(7 3 13 / 0.14) 52%, rgb(7 3 13 / 0.66));
   }
+  .head {
+    @apply flex min-h-[54svh] items-end pb-14 pt-28;
+  }
   .side::before {
-    inset-block: -14svh;
+    inset-block: 0 -14svh;
     height: auto;
     background: linear-gradient(90deg, rgb(5 2 10 / 0.9), rgb(5 2 10 / 0.84) 38%, rgb(5 2 10 / 0.42) 54%, transparent 66%);
-    mask: linear-gradient(transparent, #000 24svh, #000 calc(100% - 24svh), transparent);
-    -webkit-mask: linear-gradient(transparent, #000 24svh, #000 calc(100% - 24svh), transparent);
+    mask: linear-gradient(#000 calc(100% - 28svh), transparent);
+    -webkit-mask: linear-gradient(#000 calc(100% - 28svh), transparent);
+  }
+}
+
+@media (min-width: 1280px) {
+  /* The cards stand in the middle of the window, the dates in the room beside them. The tower goes up on the right. */
+  .timeline {
+    margin-left: calc(50% - 37.25rem);
+  }
+  .tower-side {
+    --reach: 380px;
+    --clear: min(115%, 50% + 640px);
   }
 }
 
@@ -549,10 +597,6 @@
   }
   .title-long {
     font-size: min(5.6vw, 13svh);
-  }
-  .skill-row {
-    padding-block: 0.3rem;
-    font-size: 1.125rem;
   }
   .hint i {
     display: none;
@@ -580,19 +624,6 @@
   100% {
     background-position: 0 100%;
     background-size: 100% 1px;
-  }
-}
-@keyframes tip {
-  0% {
-    opacity: 1;
-    transform: translateX(-100%);
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(200%);
   }
 }
 @keyframes drip {
@@ -635,5 +666,8 @@
   }
   .glow {
     display: none;
+  }
+  .lit span {
+    opacity: 1;
   }
 }

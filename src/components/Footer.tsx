@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Github, Linkedin, Mail } from 'lucide-react';
 import { nav } from '../data/nav';
 import { availability, links } from '../data/profile';
 import { BlockName } from './BlockName';
-import { Rule } from './Reveal';
 
 const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Phoenix', hour: 'numeric', minute: '2-digit' });
 
@@ -23,20 +22,23 @@ const social = [
   { Icon: Mail, href: `mailto:${links.email}`, label: 'Email' },
 ];
 
-/** The last shot: the finished city, with the way to get in touch below it. */
+/** The end of every page: the finished city, with the way to get in touch in front of it. */
 export function Footer() {
+  const contacting = useLocation().pathname === '/contact';
   return (
-    <footer className="finale relative flex min-h-svh flex-col justify-end pt-[58svh] md:pt-[44svh]" data-shot>
-      <div className="wrap relative pb-9" data-solid>
-        <div className="grid gap-10 pb-12 md:grid-cols-[1fr_auto] md:items-end">
-          <div>
-            <p className="panel-title">{availability.headline}.</p>
-            <p className="mt-2 text-lg text-dim">{availability.detail}</p>
-            <Link to="/contact" className="button mt-7">
-              Get In Touch
-            </Link>
-          </div>
-          <div className="md:text-right">
+    <footer className="finale relative" data-shot>
+      <div className="wrap relative pb-8" data-solid>
+        <div className="grid gap-x-10 gap-y-9 pb-10 md:grid-cols-[1fr_auto] md:items-end">
+          {!contacting && (
+            <div>
+              <p className="panel-title">{availability.headline}.</p>
+              <p className="mt-2 text-lg text-dim">{availability.detail}</p>
+              <Link to="/contact" className="button mt-6">
+                Get In Touch
+              </Link>
+            </div>
+          )}
+          <div className={contacting ? 'flex flex-wrap items-center justify-between gap-5 md:col-span-2' : 'md:text-right'}>
             <ul className="flex flex-wrap gap-x-6 gap-y-3 md:justify-end">
               {nav.map((item) => (
                 <li key={item.path}>
@@ -46,7 +48,7 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-            <ul className="mt-6 flex gap-2.5 md:justify-end">
+            <ul className={`flex gap-2.5 md:justify-end ${contacting ? '' : 'mt-6'}`}>
               {social.map(({ Icon, href, label }) => (
                 <li key={label}>
                   <a href={href} aria-label={label} className="icon-button" {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}>
@@ -58,10 +60,7 @@ export function Footer() {
           </div>
         </div>
         <BlockName />
-        <div className="mt-8">
-          <Rule />
-        </div>
-        <div className="mt-5 flex flex-wrap justify-between gap-x-8 gap-y-2 text-[0.9375rem] text-dim">
+        <div className="mt-7 flex flex-wrap justify-between gap-x-8 gap-y-2 border-t border-line pt-5 text-[0.9375rem] text-dim">
           <span>© {new Date().getFullYear()} Apurbo Barua</span>
           <span>
             Tucson, Arizona, <TucsonTime />

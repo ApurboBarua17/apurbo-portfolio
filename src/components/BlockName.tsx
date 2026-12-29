@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useCalm } from '../hooks/useCalm';
 
 const FONT: Record<string, string[]> = {
   A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
@@ -64,7 +64,7 @@ const HOT = [255, 246, 255];
 /** The name in bricks drawn with hairlines. It is laid row by row when it comes into view, and bricks light up under the pointer. */
 export function BlockName() {
   const ref = useRef<HTMLCanvasElement>(null);
-  const calm = useReducedMotion();
+  const calm = useCalm();
 
   useEffect(() => {
     const canvas = ref.current!;

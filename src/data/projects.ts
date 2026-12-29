@@ -14,6 +14,8 @@ export interface Project {
   featured?: boolean;
   image: string;
   imageAlt: string;
+  /** Cards cut off the bottom of tall pictures. Set this when the subject is in the middle. */
+  imageCentered?: boolean;
 }
 
 export const categories = [
@@ -142,6 +144,7 @@ export const projects: Project[] = [
     featured: true,
     image: projectImages.DeltaChiWebsite,
     imageAlt: 'Illustration of the Delta Chi alumni portal',
+    imageCentered: true,
   },
   {
     id: 15,
@@ -164,6 +167,7 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/ApurboBarua17/RAG_chatbot',
     image: projectImages.ragChatbot,
     imageAlt: 'Illustration of the UA CS Degree Planner chatbot',
+    imageCentered: true,
   },
   {
     id: 3,
@@ -175,6 +179,7 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/ApurboBarua17/Website-status-checker',
     image: projectImages.websiteChecker,
     imageAlt: 'Illustration of the website status dashboard',
+    imageCentered: true,
   },
   {
     id: 20,
@@ -198,6 +203,7 @@ export const projects: Project[] = [
       'https://github.com/ApurboBarua17/Socioeconomic-Impact-on-Arrest-Patterns-A-Machine_Learning_Analysis',
     image: projectImages.socioeconimic_project,
     imageAlt: 'Illustration of the Tucson crime analysis charts',
+    imageCentered: true,
   },
   {
     id: 2,
@@ -221,6 +227,7 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/ApurboBarua17/food-rescue-campus-connect-85d23610',
     image: projectImages.campusFood,
     imageAlt: 'Illustration of the food rescue platform',
+    imageCentered: true,
   },
   {
     id: 11,
@@ -232,6 +239,7 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/ApurboBarua17/Huffman_encoding',
     image: projectImages.huffmanEncoding,
     imageAlt: 'Illustration of the Huffman messaging app',
+    imageCentered: true,
   },
   {
     id: 4,
@@ -275,6 +283,7 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/ApurboBarua17/Pomodoro_timer_react',
     image: projectImages.pixelPomodoro,
     imageAlt: 'Illustration of the pixel-art Pomodoro timer',
+    imageCentered: true,
   },
   {
     id: 9,
@@ -285,12 +294,13 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/ApurboBarua17/digi_whiteboard',
     image: projectImages.digiWhiteboard,
     imageAlt: 'Illustration of the digital whiteboard',
+    imageCentered: true,
   },
   {
     id: 12,
     title: 'Personal Portfolio Website',
     description: 'This site. The brick city and the storm behind it are drawn live in the browser with Three.js.',
-    tech: ['React', 'TypeScript', 'Three.js', 'Tailwind CSS', 'Framer Motion', 'Vite'],
+    tech: ['React', 'TypeScript', 'Three.js', 'Tailwind CSS', 'Vite'],
     category: 'Web Development',
     githubUrl: 'https://github.com/ApurboBarua17/apurbo-portfolio',
     liveUrl: 'https://apurbo-17.vercel.app/',

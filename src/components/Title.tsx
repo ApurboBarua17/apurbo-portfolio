@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useCalm } from '../hooks/useCalm';
 
 /** Distance in pixels at which a letter starts to feel the pointer. */
 const REACH = 240;
@@ -45,7 +45,7 @@ function useFluidWeight(calm: boolean) {
 
 /** Page title. The letters rise out of a slot once, and react to the pointer after that. */
 export function Title({ children, className = '', stacked = false }: { children: string; className?: string; stacked?: boolean }) {
-  const ref = useFluidWeight(!!useReducedMotion());
+  const ref = useFluidWeight(useCalm());
   let n = 0;
   return (
     <h1 ref={ref} className={`title ${className}`} aria-label={children}>

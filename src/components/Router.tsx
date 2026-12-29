@@ -1,6 +1,5 @@
 import { useLayoutEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { MotionConfig, motion } from 'framer-motion';
 import { nav } from '../data/nav';
 import { world } from '../world/world';
 import { Layout } from './Layout';
@@ -25,7 +24,7 @@ function Pages() {
   }, [pathname]);
 
   return (
-    <motion.div key={pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }}>
+    <div key={pathname} className="fresh">
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/portfolio" element={<PortfolioPage />} />
@@ -36,19 +35,17 @@ function Pages() {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </motion.div>
+    </div>
   );
 }
 
 // Hash routes keep refreshes working on GitHub Pages as well as Vercel.
 export function Router() {
   return (
-    <MotionConfig reducedMotion="user">
-      <HashRouter>
-        <Layout>
-          <Pages />
-        </Layout>
-      </HashRouter>
-    </MotionConfig>
+    <HashRouter>
+      <Layout>
+        <Pages />
+      </Layout>
+    </HashRouter>
   );
 }

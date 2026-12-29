@@ -6,6 +6,7 @@ let engine: Engine | null = null;
 let page: WorldPage = 'home';
 let focus: number | null = null;
 let at: [shot: number, build: number] = [0, 0];
+let resting = false;
 const listeners = new Set<() => void>();
 
 export const world = {
@@ -24,6 +25,7 @@ export const world = {
     engine?.setPage(page);
     engine?.setFocus(focus);
     engine?.scroll(...at);
+    engine?.pause(resting);
   },
   show(next: WorldPage) {
     page = next;
@@ -48,8 +50,9 @@ export const world = {
   strikeAt(x: number, y: number) {
     engine?.strikeAt(x, y);
   },
-  /** Stops drawing while solid page sections hide the city. */
-  hide(on: boolean) {
+  /** Holds the city still while a dialog covers it. */
+  rest(on: boolean) {
+    resting = on;
     engine?.pause(on);
   },
 };

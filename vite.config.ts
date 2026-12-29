@@ -47,7 +47,6 @@ export default defineConfig({
       output: {
         manualChunks: {
           vendor: ['react', 'react-dom'],
-          animations: ['framer-motion'],
           ui: ['@radix-ui/react-slot', '@radix-ui/react-separator', '@radix-ui/react-dialog'],
           router: ['react-router-dom'],
           supabase: ['@supabase/supabase-js']

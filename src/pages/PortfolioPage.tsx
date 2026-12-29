@@ -1,25 +1,26 @@
 import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Search } from 'lucide-react';
-import { Ground } from '../components/Ground';
-import { Picture } from '../components/Picture';
-import { ProjectCard } from '../components/ProjectCard';
-import { ProjectLinks } from '../components/ProjectLinks';
-import { Heading } from '../components/Reveal';
-import { Title } from '../components/Title';
+import { ArrowUpRight, Github, Search } from 'lucide-react';
+import { PageHead } from '../components/PageHead';
+import { ProjectGrid } from '../components/ProjectGrid';
+import { links } from '../data/profile';
 import { categories, featuredProjects, projects } from '../data/projects';
 
-function AllProjects() {
+const others = projects.filter((p) => !p.featured);
+
+export function PortfolioPage() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const all = category === 'All' && !words.length;
 
-  const shown = useMemo(() => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return projects.filter((p) => {
-      const text = [p.title, p.description, p.category, ...p.tech].join(' ').toLowerCase();
-      return (category === 'All' || p.category === category) && words.every((w) => text.includes(w));
-    });
-  }, [query, category]);
+  const found = useMemo(
+    () =>
+      projects.filter((p) => {
+        const text = [p.title, p.description, p.category, ...p.tech].join(' ').toLowerCase();
+        return (category === 'All' || p.category === category) && words.every((w) => text.includes(w));
+      }),
+    [category, words.join(' ')],
+  );
 
   const reset = () => {
     setQuery('');
@@ -28,83 +29,61 @@ function AllProjects() {
 
   return (
     <>
-      <Heading>All projects</Heading>
-      <div className="mt-8 flex flex-col gap-5">
-        <label className="relative block max-w-xl">
-          <span className="sr-only">Search projects</span>
-          <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-dim" />
-          <input type="search" className="field pl-11" placeholder="Search by name or technology" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Category">
-          {categories.map((c) => (
-            <button key={c} type="button" className="pill" aria-pressed={category === c} onClick={() => setCategory(c)}>
-              {c}
-            </button>
-          ))}
+      <PageHead title="Projects" lead="Four featured projects first, then everything else. Open a featured one for the problem, the work and the result." />
+
+      <section className="wrap veil" data-shot>
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          <div className="pills" role="group" aria-label="Category">
+            {categories.map((c) => (
+              <button key={c} type="button" className="pill !px-3.5" aria-pressed={category === c} onClick={() => setCategory(c)}>
+                {c}
+              </button>
+            ))}
+          </div>
+          <label className="relative block min-w-[13.5rem] flex-1">
+            <span className="sr-only">Search projects</span>
+            <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-dim" />
+            <input type="search" className="field !py-2 pl-11" placeholder="Name or technology" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </label>
         </div>
-        <p role="status">
-          {shown.length} of {projects.length} projects
-          {shown.length < projects.length && (
+        <p role="status" className={all ? 'sr-only' : 'mb-6'}>
+          {found.length} of {projects.length} projects
+          {!all && (
             <button type="button" className="link ml-4" onClick={reset}>
               Show all
             </button>
           )}
         </p>
-      </div>
-
-      <ul className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-        <AnimatePresence mode="popLayout" initial={false}>
-          {shown.map((project) => (
-            <motion.li
-              key={project.id}
-              layout="position"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94 }}
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <ProjectCard project={project} />
-            </motion.li>
-          ))}
-        </AnimatePresence>
-      </ul>
-      {!shown.length && <p className="lead py-16">No project matches that search.</p>}
-    </>
-  );
-}
-
-export function PortfolioPage() {
-  return (
-    <>
-      <section className="side" data-shot>
-        <div className="wrap flex min-h-svh flex-col pt-32 lg:justify-center lg:pb-24">
-          <Title>Projects</Title>
-          <p className="lead mt-6 max-w-md">Four featured projects first, each with a tower of its own that goes up as you scroll. Below them, search all {projects.length}.</p>
-        </div>
+        {all ? <ProjectGrid projects={featuredProjects} big /> : <ProjectGrid projects={found} />}
+        {!found.length && <p className="lead py-16">No project matches that search.</p>}
       </section>
 
-      {featuredProjects.map((project) => (
-        <article key={project.id} className="wrap flex min-h-svh items-center py-24 max-lg:pb-[56svh]" data-shot>
-          <div className="panel card w-full !p-5 md:!p-7 lg:max-w-[560px]" data-solid>
-            <Picture src={project.image} alt={project.imageAlt} loading="lazy" frame="aspect-[16/7.5] rounded-lg" className="object-cover object-left-top" />
-            <h2 className="panel-title mt-6">{project.title}</h2>
-            <dl className="mt-5 space-y-4">
-              {project.details?.map((d) => (
-                <div key={d.label}>
-                  <dt className="font-semibold">{d.label}</dt>
-                  <dd className="text-dim">{d.text}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-5 text-[0.9375rem]">{project.tech.join(', ')}</p>
-            <ProjectLinks project={project} />
-          </div>
-        </article>
-      ))}
-
-      <Ground className="pb-24 pt-10 md:pb-32">
-        <AllProjects />
-      </Ground>
+      {/* Stays when it is empty, because the city has a shot for it. */}
+      <section className={all ? 'wrap part' : ''} data-shot>
+        {all && (
+          <>
+            <h2 className="heading mb-8">More Projects</h2>
+            <ProjectGrid projects={others}>
+              {/* Fills the last row of three. */}
+              <li className="max-lg:hidden">
+                <a href={links.github} target="_blank" rel="noopener noreferrer" className="panel card flex h-full flex-col">
+                  <span className="picture grid aspect-[16/10] place-items-center rounded-lg text-glow">
+                    <Github size={76} strokeWidth={1} aria-hidden="true" />
+                  </span>
+                  <span className="flex flex-1 flex-col px-2 pb-2.5 pt-5">
+                    <span className="subheading">All my public code</span>
+                    <span className="mb-5 mt-2.5 text-dim">Coursework, experiments and the source of this site are on GitHub.</span>
+                    <span className="link mt-auto self-start">
+                      github.com/ApurboBarua17
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </span>
+                  </span>
+                </a>
+              </li>
+            </ProjectGrid>
+          </>
+        )}
+      </section>
     </>
   );
 }
